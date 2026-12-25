@@ -484,7 +484,7 @@ ${i.image ? `      <enclosure url="${xmlEsc(i.image.startsWith("http") ? i.image
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>exyvt: everything i post</title>
+    <title>exyvt's site (v3): everything i post</title>
     <link>${origin}/feed</link>
     <atom:link href="${origin}/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Latest posts from exyvt: fediverse, a-amusement, YouTube, GitHub, scrobbles and music releases.</description>

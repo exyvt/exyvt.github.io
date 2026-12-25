@@ -867,6 +867,7 @@
       a.addEventListener("focus", () => move(a));
     });
     nav.addEventListener("mouseleave", () => move(nav.querySelector("a.active") || active));
+    nav.addEventListener("scroll", () => move(nav.querySelector("a.active") || active), { passive: true });
     window.addEventListener("resize", () => move(nav.querySelector("a.active") || active));
   })();
 
@@ -931,6 +932,7 @@
   /* ---------- delight: spotlight cursor + trail ---------- */
   (function () {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
     const spot = document.createElement("div");
     spot.className = "spotlight";
     document.body.appendChild(spot);
@@ -966,6 +968,7 @@
   /* ---------- delight: magnetic buttons ---------- */
   (function () {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
     $$(".btn").forEach((btn) => {
       btn.addEventListener("mousemove", (e) => {
         const r = btn.getBoundingClientRect();
@@ -980,6 +983,7 @@
   /* ---------- delight: extend tilt to all cards ---------- */
   (function () {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
     const targets = $$(".card.hoverable, .video-card, .home-post, .link-card, .rel-card, .scrobble-card");
     targets.forEach((el) => {
       el.addEventListener("mousemove", (e) => {
@@ -1212,6 +1216,7 @@
   /* ---------- delight: scramble text on seen sections ---------- */
   (function () {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     function scramble(el, finalText, duration) {
       const start = performance.now();
