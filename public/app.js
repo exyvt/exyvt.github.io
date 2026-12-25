@@ -762,6 +762,88 @@
     });
   })();
 
+  /* ---------- water background + bubbles ---------- */
+  (function () {
+    const bg = document.createElement("div");
+    bg.className = "water-bg";
+    bg.setAttribute("aria-hidden", "true");
+    const caustic = document.createElement("div");
+    caustic.className = "caustic";
+    bg.appendChild(caustic);
+    for (let i = 0; i < 14; i++) {
+      const b = document.createElement("span");
+      b.className = "bubble";
+      const size = 12 + Math.random() * 46;
+      b.style.width = size + "px";
+      b.style.height = size + "px";
+      b.style.left = Math.random() * 100 + "vw";
+      b.style.animationDuration = (12 + Math.random() * 18) + "s";
+      b.style.animationDelay = (-Math.random() * 20) + "s";
+      b.style.setProperty("--drift", (Math.random() * 80 - 40) + "px");
+      bg.appendChild(b);
+    }
+    document.body.prepend(bg);
+  })();
+
+  /* ---------- blåhaj floating accent ---------- */
+  (function () {
+    const el = document.createElement("div");
+    el.className = "blahaj-float";
+    el.setAttribute("aria-hidden", "true");
+    el.textContent = "🦈";
+    el.style.fontSize = "34px";
+    el.style.lineHeight = "1";
+    document.body.appendChild(el);
+  })();
+
+  /* ---------- click ripple ---------- */
+  (function () {
+    document.addEventListener("click", (e) => {
+      const r = document.createElement("span");
+      r.className = "ripple";
+      const size = 40;
+      r.style.width = size + "px";
+      r.style.height = size + "px";
+      r.style.left = (e.clientX - size / 2) + "px";
+      r.style.top = (e.clientY - size / 2) + "px";
+      document.body.appendChild(r);
+      setTimeout(() => r.remove(), 750);
+    });
+  })();
+
+  /* ---------- portrait parallax tilt ---------- */
+  (function () {
+    const portrait = document.querySelector(".portrait");
+    if (!portrait) return;
+    portrait.addEventListener("mousemove", (e) => {
+      const r = portrait.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      portrait.classList.add("tilt");
+      portrait.style.setProperty("--rx", (-y * 12).toFixed(2) + "deg");
+      portrait.style.setProperty("--ry", (x * 12).toFixed(2) + "deg");
+    });
+    portrait.addEventListener("mouseleave", () => {
+      portrait.classList.remove("tilt");
+      portrait.style.removeProperty("--rx");
+      portrait.style.removeProperty("--ry");
+    });
+  })();
+
+  /* ---------- animated counters ---------- */
+  function animateCount(el, to, duration) {
+    if (!el) return;
+    const start = 0;
+    const t0 = performance.now();
+    function step(now) {
+      const p = Math.min(1, (now - t0) / (duration || 900));
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(start + (to - start) * eased).toLocaleString();
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
   /* ---------- footer year ---------- */
   $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
 })();
