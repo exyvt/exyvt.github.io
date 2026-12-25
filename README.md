@@ -8,7 +8,7 @@ Static site in `public/` + one Cloudflare Worker in `src/worker.js`.
 - `/videos` latest 12 YouTube uploads live + blåhajcast
 - `/projects` apps, hardware writeup, exy records, tech collection, old-site archive (bot, BLÅHAJ NEWS, podcast, crew)
 - `/feed` aggregated feed + tabs per source + RSS at `/feed.xml`
-- `/about` bio, facts, timeline, what i do
+
 - `/contact` email, telegram, anonymous message box
 - `/links` all links with brand icons + search
 - `/404.html`, `/manifest.json`, `/icons.js` (brand icon paths, simple-icons CC0)
