@@ -908,6 +908,344 @@
     });
   })();
 
+  /* ---------- delight: hero tagline rotation ---------- */
+  (function () {
+    const el = $("#hero-tagline");
+    if (!el) return;
+    const words = [
+      "instrumental hyperpop, made by me.",
+      "small, careful apps in swift.",
+      "old tech, taken apart and fixed.",
+      "exy records, self-released.",
+      "any pronouns. from kőszeg.",
+    ];
+    let i = 0;
+    function show() {
+      el.innerHTML = `<span class="word">${esc(words[i])}</span>`;
+      i = (i + 1) % words.length;
+    }
+    show();
+    setInterval(() => { if (!document.hidden) show(); }, 3200);
+  })();
+
+  /* ---------- delight: spotlight cursor + trail ---------- */
+  (function () {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const spot = document.createElement("div");
+    spot.className = "spotlight";
+    document.body.appendChild(spot);
+    let shown = false;
+    window.addEventListener("mousemove", (e) => {
+      spot.style.left = e.clientX + "px";
+      spot.style.top = e.clientY + "px";
+      if (!shown) { spot.classList.add("show"); shown = true; }
+      // trail
+      const d = document.createElement("span");
+      d.className = "trail-dot";
+      d.style.left = e.clientX + "px";
+      d.style.top = e.clientY + "px";
+      document.body.appendChild(d);
+      requestAnimationFrame(() => {
+        d.style.opacity = "0";
+        d.style.transform = "translate(-50%, -50%) scale(0.2)";
+      });
+      setTimeout(() => d.remove(), 620);
+    }, { passive: true });
+    window.addEventListener("mouseleave", () => spot.classList.remove("show"));
+  })();
+
+  /* ---------- delight: header shrink ---------- */
+  (function () {
+    const h = document.querySelector(".site-header");
+    if (!h) return;
+    function upd() { h.classList.toggle("compact", window.scrollY > 40); }
+    window.addEventListener("scroll", upd, { passive: true });
+    upd();
+  })();
+
+  /* ---------- delight: magnetic buttons ---------- */
+  (function () {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    $$(".btn").forEach((btn) => {
+      btn.addEventListener("mousemove", (e) => {
+        const r = btn.getBoundingClientRect();
+        const x = e.clientX - (r.left + r.width / 2);
+        const y = e.clientY - (r.top + r.height / 2);
+        btn.style.transform = `translate(${(x * 0.18).toFixed(1)}px, ${(y * 0.18).toFixed(1)}px)`;
+      });
+      btn.addEventListener("mouseleave", () => { btn.style.transform = ""; });
+    });
+  })();
+
+  /* ---------- delight: extend tilt to all cards ---------- */
+  (function () {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const targets = $$(".card.hoverable, .video-card, .home-post, .link-card, .rel-card, .scrobble-card");
+    targets.forEach((el) => {
+      el.addEventListener("mousemove", (e) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `translateY(-4px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg)`;
+      });
+      el.addEventListener("mouseleave", () => { el.style.transform = ""; });
+    });
+  })();
+
+  /* ---------- delight: confetti ---------- */
+  function confetti(x, y, count) {
+    count = count || 60;
+    const canvas = document.createElement("canvas");
+    canvas.className = "confetti-canvas";
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext("2d");
+    const colors = ["#7fe0ff", "#40b9ff", "#ff3b6b", "#ff8ba3", "#ffffff", "#ffb3c5"];
+    const parts = [];
+    const originX = x != null ? x : canvas.width / 2;
+    const originY = y != null ? y : canvas.height / 3;
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 2 + Math.random() * 5;
+      parts.push({
+        x: originX, y: originY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 3,
+        g: 0.12 + Math.random() * 0.08,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 4,
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.3,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 90 + Math.random() * 40,
+        age: 0,
+      });
+    }
+    let raf;
+    function step() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = false;
+      parts.forEach((p) => {
+        p.age++;
+        if (p.age > p.life) return;
+        alive = true;
+        p.vy += p.g;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.99;
+        p.rot += p.vr;
+        const alpha = 1 - p.age / p.life;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      if (alive) raf = requestAnimationFrame(step);
+      else { cancelAnimationFrame(raf); canvas.remove(); }
+    }
+    raf = requestAnimationFrame(step);
+  }
+  window.exyvtConfetti = confetti;
+
+  /* ---------- delight: floating blåhaj click counter ---------- */
+  (function () {
+    const el = document.querySelector(".blahaj-float");
+    if (!el) return;
+    let clicks = 0;
+    el.addEventListener("click", (e) => {
+      clicks++;
+      if (clicks >= 7) {
+        clicks = 0;
+        confetti(e.clientX, e.clientY, 120);
+        toast("sharknado! 🦈");
+      } else if (clicks === 3) {
+        toast("keep clicking the shark…");
+      }
+    });
+    function toast(msg) {
+      let t = $(".egg-toast");
+      if (!t) { t = document.createElement("div"); t.className = "egg-toast"; document.body.appendChild(t); }
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._h);
+      t._h = setTimeout(() => t.classList.remove("show"), 3000);
+    }
+  })();
+
+  /* ---------- delight: konami completion -> confetti ---------- */
+  (function () {
+    const code = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
+    let pos = 0;
+    window.addEventListener("keydown", (e) => {
+      if (e.key === code[pos]) {
+        pos++;
+        if (pos === code.length) {
+          pos = 0;
+          confetti(window.innerWidth / 2, window.innerHeight / 3, 150);
+        }
+      } else { pos = 0; }
+    });
+  })();
+
+  /* ---------- delight: type exyvt / blahaj easter eggs ---------- */
+  (function () {
+    let buf = "";
+    window.addEventListener("keydown", (e) => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+      if (e.key.length !== 1) return;
+      buf = (buf + e.key.toLowerCase()).slice(-12);
+      if (buf.endsWith("exyvt")) {
+        toast("you typed it. hi! 👋");
+      }
+      if (buf.endsWith("blahaj")) {
+        // rain of sharks
+        for (let i = 0; i < 18; i++) {
+          setTimeout(() => {
+            const s = document.createElement("div");
+            s.textContent = "🦈";
+            s.style.cssText = "position:fixed;top:-40px;left:" + (Math.random() * 100) + "vw;font-size:" + (20 + Math.random() * 30) + "px;pointer-events:none;z-index:9999;transition:transform 2.6s linear,opacity 2.6s linear;";
+            document.body.appendChild(s);
+            requestAnimationFrame(() => { s.style.transform = "translateY(" + (window.innerHeight + 60) + "px) rotate(" + (Math.random() * 360) + "deg)"; s.style.opacity = "0.1"; });
+            setTimeout(() => s.remove(), 2700);
+          }, i * 90);
+        }
+      }
+      function toast(msg) {
+        let t = $(".egg-toast");
+        if (!t) { t = document.createElement("div"); t.className = "egg-toast"; document.body.appendChild(t); }
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(t._h);
+        t._h = setTimeout(() => t.classList.remove("show"), 3000);
+      }
+    });
+  })();
+
+  /* ---------- delight: message send -> confetti ---------- */
+  (function () {
+    $$(".msg-form").forEach((form) => {
+      form.addEventListener("submit", () => {
+        // confetti fires after a short delay if send succeeds; hook via status
+        const status = $(".msg-status", form);
+        if (!status) return;
+        const obs = new MutationObserver(() => {
+          if (status.classList.contains("ok")) {
+            const r = form.getBoundingClientRect();
+            confetti(r.left + r.width / 2, r.top + r.height / 2, 80);
+            obs.disconnect();
+          }
+        });
+        obs.observe(status, { attributes: true, attributeFilter: ["class"] });
+      });
+    });
+  })();
+
+  /* ---------- delight: command palette ---------- */
+  (function () {
+    const pages = [
+      { name: "Home", href: "/", key: "home" },
+      { name: "Music", href: "/music", key: "music" },
+      { name: "Videos", href: "/videos", key: "videos" },
+      { name: "Projects", href: "/projects", key: "projects" },
+      { name: "Feed", href: "/feed", key: "feed" },
+      { name: "Contact", href: "/contact", key: "contact" },
+      { name: "Links", href: "/links", key: "links" },
+    ];
+    const backdrop = document.createElement("div");
+    backdrop.className = "cmdk-backdrop";
+    backdrop.innerHTML = `<div class="cmdk" role="dialog" aria-modal="true" aria-label="Command palette">
+      <input type="search" placeholder="where to? type a page name…" aria-label="Search pages">
+      <ul class="cmdk-list"></ul>
+      <div class="cmdk-hint">↑↓ navigate · enter open · esc close · ctrl+k</div>
+    </div>`;
+    document.body.appendChild(backdrop);
+    const input = backdrop.querySelector("input");
+    const list = backdrop.querySelector(".cmdk-list");
+    let active = 0;
+    function render(q) {
+      q = (q || "").toLowerCase().trim();
+      const filtered = pages.filter((p) => !q || p.name.toLowerCase().includes(q) || p.key.includes(q));
+      list.innerHTML = filtered.map((p, i) => `<li><button type="button" data-href="${esc(p.href)}" class="${i === active ? "active" : ""}"><span class="k">${esc(p.name)}</span><span class="d">${esc(p.href)}</span></button></li>`).join("");
+      active = Math.min(active, Math.max(0, filtered.length - 1));
+      const btns = list.querySelectorAll("button");
+      btns.forEach((b, i) => {
+        b.classList.toggle("active", i === active);
+        b.addEventListener("click", () => { location.href = b.dataset.href; });
+      });
+    }
+    function open() { backdrop.classList.add("open"); input.value = ""; active = 0; render(""); setTimeout(() => input.focus(), 10); }
+    function close() { backdrop.classList.remove("open"); }
+    input.addEventListener("input", () => { active = 0; render(input.value); });
+    input.addEventListener("keydown", (e) => {
+      const btns = list.querySelectorAll("button");
+      if (e.key === "ArrowDown") { e.preventDefault(); active = (active + 1) % btns.length; render(input.value); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); active = (active - 1 + btns.length) % btns.length; render(input.value); }
+      else if (e.key === "Enter") { e.preventDefault(); if (btns[active]) location.href = btns[active].dataset.href; }
+      else if (e.key === "Escape") { close(); }
+    });
+    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) close(); });
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); backdrop.classList.contains("open") ? close() : open(); }
+      else if (e.key === "Escape" && backdrop.classList.contains("open")) close();
+    });
+  })();
+
+  /* ---------- delight: vinyl spinner in now-playing ---------- */
+  (function () {
+    const nowBox = $("#now-playing");
+    if (!nowBox) return;
+    const obs = new MutationObserver(() => {
+      if (nowBox.hidden || !nowBox.innerHTML.trim()) return;
+      if (nowBox.querySelector(".vinyl")) return;
+      const v = document.createElement("span");
+      v.className = "vinyl";
+      v.setAttribute("aria-hidden", "true");
+      nowBox.prepend(v);
+    });
+    obs.observe(nowBox, { childList: true, attributes: true });
+  })();
+
+  /* ---------- delight: scramble text on seen sections ---------- */
+  (function () {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    function scramble(el, finalText, duration) {
+      const start = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - start) / duration);
+        const revealed = Math.floor(finalText.length * p);
+        let out = finalText.slice(0, revealed);
+        for (let i = revealed; i < finalText.length; i++) {
+          const c = finalText[i];
+          out += c === " " ? " " : chars[Math.floor(Math.random() * chars.length)];
+        }
+        el.textContent = out;
+        if (p < 1) requestAnimationFrame(step);
+        else el.textContent = finalText;
+      }
+      requestAnimationFrame(step);
+    }
+    const seen = new Set();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const h = e.target.querySelector("h2, h1");
+        if (!h || seen.has(h)) return;
+        if (h.innerHTML !== h.textContent.trim() && h.innerHTML.replace(/<[^>]*>/g, "").trim() !== h.textContent.trim()) return;
+        if (/<[a-z]/i.test(h.innerHTML)) return;
+        seen.add(h);
+        const final = h.textContent;
+        scramble(h, final, 700);
+        io.unobserve(e.target);
+      });
+    }, { threshold: 0.25 });
+    $$("main > section").forEach((s) => io.observe(s));
+  })();
+
   /* ---------- footer year ---------- */
   $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
 })();

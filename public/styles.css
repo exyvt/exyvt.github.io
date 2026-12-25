@@ -2202,7 +2202,160 @@ img[loading="lazy"].loaded { opacity: 1; }
 /* stronger focus glow */
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; box-shadow: 0 0 0 3px rgba(127, 224, 255, 0.35); }
 
+/* ---------- delight: button shine sweep ---------- */
+.btn { position: relative; overflow: hidden; }
+.btn::after {
+  content: "";
+  position: absolute;
+  top: 0; left: -120%;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.6s ease;
+  pointer-events: none;
+}
+.btn:hover::after { left: 130%; }
+
+/* ---------- delight: header shrink on scroll ---------- */
+.site-header.compact { height: auto; }
+.site-header.compact .header-inner { height: 52px; }
+.site-header.compact .brand { font-size: 1.32rem; }
+.site-header.compact .nav a { padding: 7px 12px; font-size: 0.88rem; }
+
+/* ---------- delight: spotlight cursor ---------- */
+.spotlight {
+  position: fixed; pointer-events: none; z-index: 0;
+  width: 420px; height: 420px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(127, 224, 255, 0.16) 0%, rgba(127, 224, 255, 0.06) 35%, transparent 70%);
+  transform: translate(-50%, -50%);
+  mix-blend-mode: screen;
+  transition: opacity 0.3s ease;
+  opacity: 0;
+}
+.spotlight.show { opacity: 1; }
+
+/* ---------- delight: cursor trail ---------- */
+.trail-dot {
+  position: fixed; pointer-events: none; z-index: 9998;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+  transform: translate(-50%, -50%);
+  opacity: 0.8;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+/* ---------- delight: tilt on more cards ---------- */
+.card.hoverable, .video-card, .home-post, .link-card, .rel-card, .scrobble-card {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* ---------- delight: command palette ---------- */
+.cmdk-backdrop {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(2, 8, 34, 0.6);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: flex-start; justify-content: center;
+  padding-top: 12vh;
+}
+.cmdk-backdrop.open { display: flex; }
+.cmdk {
+  width: min(560px, 92vw);
+  background: linear-gradient(150deg, #08229c, #0b2cc4 150%);
+  border: 2px solid var(--panel-border);
+  border-left: 5px solid var(--cyan);
+  clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%);
+  filter: drop-shadow(8px 8px 0 var(--panel-shadow));
+  padding: 16px;
+}
+.cmdk input {
+  width: 100%; padding: 12px 14px; border: 2px solid #050b1c;
+  background: #fff; color: #050b1c; font: 500 1rem/1.4 var(--font-body);
+  border-radius: 0; outline: none;
+}
+.cmdk-list { list-style: none; margin: 12px 0 0; padding: 0; max-height: 320px; overflow: auto; }
+.cmdk-list li { margin: 0; }
+.cmdk-list button {
+  width: 100%; text-align: left; padding: 10px 12px; border: 0; background: transparent;
+  color: var(--ink); cursor: pointer; border-radius: 0;
+  display: flex; align-items: center; gap: 10px; font-family: var(--font-body);
+  transition: background 0.15s ease;
+}
+.cmdk-list button:hover, .cmdk-list button.active { background: rgba(127, 224, 255, 0.18); }
+.cmdk-list .k { font-family: var(--font-label); font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cyan); font-size: 0.85rem; }
+.cmdk-list .d { color: var(--muted); font-size: 0.8rem; margin-left: auto; }
+.cmdk-hint { font-size: 0.78rem; color: var(--muted); margin-top: 8px; text-align: right; }
+
+/* ---------- delight: confetti canvas ---------- */
+.confetti-canvas {
+  position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+}
+
+/* ---------- delight: vinyl spinner ---------- */
+.vinyl {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #2a2a2a, #0a0a0a 70%);
+  border: 2px solid #050b1c;
+  position: relative; flex-shrink: 0;
+  box-shadow: 0 0 0 2px rgba(127, 224, 255, 0.4);
+  animation: vinyl-spin 2.4s linear infinite;
+}
+.vinyl::before {
+  content: ""; position: absolute; inset: 20%; border-radius: 50%;
+  background: radial-gradient(circle, #ff3b6b 0 30%, #fff 30% 45%, transparent 45%);
+}
+.vinyl::after {
+  content: ""; position: absolute; top: 50%; left: 50%;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #050b1c; transform: translate(-50%, -50%);
+}
+@keyframes vinyl-spin { to { transform: rotate(360deg); } }
+.vinyl.paused { animation-play-state: paused; }
+
+/* ---------- delight: floating blåhaj clickable ---------- */
+.blahaj-float {
+  position: fixed; right: 26px; bottom: 90px; z-index: 80;
+  font-size: 34px; line-height: 1; cursor: pointer;
+  user-select: none;
+  filter: drop-shadow(0 4px 6px rgba(2, 8, 34, 0.5));
+  animation: blahaj-bob 4s ease-in-out infinite;
+  transition: transform 0.2s ease;
+}
+.blahaj-float:hover { transform: scale(1.15); }
+.blahaj-float:active { transform: scale(0.9); }
+
+/* ---------- delight: egg toast stronger ---------- */
+.egg-toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+  background: #fff; color: #050b1c; border: 2px solid #050b1c;
+  padding: 12px 18px; clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+  filter: drop-shadow(4px 4px 0 var(--box-shadow));
+  font-family: var(--font-label); font-style: italic; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.95rem;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 9999;
+}
+.egg-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- delight: toast confetti pop ---------- */
+@keyframes pop-in { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); } }
+
+/* ---------- delight: rotating tagline ---------- */
+.hero-tagline { display: inline-block; min-height: 1.4em; }
+.hero-tagline .word { display: inline-block; animation: word-in 0.5s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes word-in { from { opacity: 0; transform: translateY(12px) skewX(-6deg); } to { opacity: 1; transform: none; } }
+
+/* ---------- delight: hero grad text glitch hover ---------- */
+.grad-text { transition: filter 0.2s ease; }
+.grad-text:hover { filter: drop-shadow(3px 4px 0 var(--title-shadow)) hue-rotate(20deg) saturate(1.2); }
+
 @media (prefers-reduced-motion: reduce) {
   .nav-indicator, .cta-band::after { animation: none; }
   .js main > section { clip-path: none; opacity: 1; }
+  .vinyl { animation: none; }
+  .trail-dot { display: none; }
+  .spotlight { display: none; }
 }
+
