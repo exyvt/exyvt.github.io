@@ -134,7 +134,7 @@
     if (!data || !Array.isArray(data.items)) data = { updatedAt: new Date().toISOString(), items: [], sources: [] };
     const hasAamu = data.items.some((i) => i.source === "aamusement");
     const aamuState = (data.sources || []).find((s) => s.id === "aamusement");
-    const aamuOverLimit = aamuState && !aamuState.ok && /429|allowance/i.test(aamuState.error || "");
+    const aamuOverLimit = aamuState && !aamuState.ok && /429|allowance|522|502|503|504|timeout|unreachable|break/i.test(aamuState.error || "");
     if (!hasAamu && !aamuOverLimit) {
       try {
         const res = await fetch(AAMU_API, { cache: "no-store" });
@@ -225,7 +225,22 @@
     function tickUpdated() {
       if (!updated || !state.updatedAt) return;
       const okCount = state.sources.filter((s) => s.ok).length;
+      const aamu = state.sources.find((s) => s.id === "aamusement");
+      const aamuDown = aamu && !aamu.ok;
       updated.textContent = `updated ${timeAgo(state.updatedAt)} · ${state.items.length} posts from ${okCount} sources`;
+      let note = $("#feed-aamu-note");
+      if (aamuDown) {
+        if (!note) {
+          note = document.createElement("p");
+          note.id = "feed-aamu-note";
+          note.className = "feed-note feed-aamu-note";
+          const list = $("#feed-list");
+          if (list && list.parentNode) list.parentNode.insertBefore(note, list);
+        }
+        note.innerHTML = `a-amusement is on a break right now. its posts will come back when the site is up again. in the meantime, <a href="https://app.a-amu.uk/profile.php?u=exyvt" target="_blank" rel="noopener noreferrer">open my profile there ↗</a>`;
+      } else if (note) {
+        note.remove();
+      }
     }
 
     async function load(force) {
@@ -692,6 +707,58 @@
       const r = s.getBoundingClientRect();
       if (r.top < vh * 0.9) s.classList.add("seen");
       else io.observe(s);
+    });
+  })();
+
+  /* ---------- home now playing strip ---------- */
+  const homeNow = $("#home-now-track");
+  if (homeNow) {
+    async function loadHomeNow() {
+      try {
+        const res = await fetch("/api/scrobbles?count=1", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const l = data.playingNow || (data.listens && data.listens[0]);
+        if (!l) throw new Error("empty");
+        homeNow.textContent = `${l.track} · ${l.artist}`;
+        const link = $("#home-now-link");
+        if (link && l.url) link.href = l.url;
+        const wrap = $("#home-now");
+        if (wrap) wrap.classList.add("live");
+      } catch (e) {
+        homeNow.textContent = "the scrobbles are napping. open listenbrainz →";
+      }
+    }
+    loadHomeNow();
+    setInterval(() => { if (!document.hidden) loadHomeNow(); }, 60 * 1000);
+  }
+
+  /* ---------- konami easter egg: blåhaj ---------- */
+  (function () {
+    const code = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
+    let pos = 0;
+    function toast(msg) {
+      let t = $(".egg-toast");
+      if (!t) {
+        t = document.createElement("div");
+        t.className = "egg-toast";
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._h);
+      t._h = setTimeout(() => t.classList.remove("show"), 4000);
+    }
+    window.addEventListener("keydown", (e) => {
+      if (e.key === code[pos]) {
+        pos++;
+        if (pos === code.length) {
+          pos = 0;
+          toast("you found the blåhaj. 🦈 keep being curious.");
+        }
+      } else {
+        pos = 0;
+      }
     });
   })();
 

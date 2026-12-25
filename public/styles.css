@@ -1640,3 +1640,78 @@ section.tight { padding: 44px 0; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   html { scroll-behavior: auto; }
 }
+
+/* ---------- now playing strip ---------- */
+.now-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  background: linear-gradient(150deg, var(--panel), var(--panel-2) 160%);
+  border: 2px solid var(--panel-border);
+  border-left: 5px solid var(--cyan);
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+  filter: drop-shadow(4px 4px 0 var(--panel-shadow));
+}
+.now-strip .pulse { background: var(--ok); box-shadow: 0 0 0 0 rgba(125, 255, 196, 0.6); }
+.now-strip .now-label {
+  font-family: var(--font-label);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--cyan);
+  font-size: 0.92rem;
+}
+.now-strip .now-track {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.now-strip .now-link {
+  font-family: var(--font-label);
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.85rem;
+  color: var(--cyan);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.now-strip .now-link:hover { text-decoration: underline; }
+.now-strip.live .pulse { animation: pulse 2.2s infinite; }
+
+/* ---------- easter egg toast ---------- */
+.egg-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%) translateY(20px);
+  background: #ffffff;
+  color: #050b1c;
+  border: 2px solid #050b1c;
+  clip-path: polygon(11px 0, 100% 0, calc(100% - 11px) 100%, 0 100%);
+  padding: 12px 26px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  font-size: 1rem;
+  filter: drop-shadow(5px 5px 0 rgba(2, 8, 34, 0.5));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 999;
+  white-space: nowrap;
+}
+.egg-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}

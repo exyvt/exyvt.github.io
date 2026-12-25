@@ -226,12 +226,11 @@ function parseGithub(xml) {
 const AAMU_API = `${AAMU_BASE}/api/v1/posts?username=${encodeURIComponent(AAMU_USER)}&limit=40`;
 const AAMU_ROUTES = [
   (u) => u,
-  (u) => `https://r.jina.ai/${u}`,
   (u) => `https://api.codetabs.com/v1/proxy/?quest=${encodeURIComponent(u)}`,
   (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
 ];
 let aamuCache = { at: 0, items: [] };
-const AAMU_STALE_TTL = 6 * 3600 * 1000;
+const AAMU_STALE_TTL = 24 * 3600 * 1000;
 
 async function getAamusement() {
   const now = Date.now();
@@ -241,9 +240,9 @@ async function getAamusement() {
     if (items.length) return items;
     throw new Error("a-amusement returned no posts");
   };
-  let lastErr = "a-amusement unreachable";
+  let lastErr = "a-amusement is on a break right now.";
   try {
-    // Try every route at once and keep the first good answer. Stay under 8 s
+    // Try every route at once and keep the first good answer. Stay under 6 s
     // so the feed still loads fast when the a-amu host is down.
     const items = await Promise.race([
       Promise.any(AAMU_ROUTES.map(attempt)),
@@ -254,6 +253,10 @@ async function getAamusement() {
   } catch (e) {
     if (e && e.errors && e.errors[0] && e.errors[0].message) lastErr = e.errors[0].message;
     else if (e && e.message) lastErr = e.message;
+    // Turn hosting-allowance / gateway errors into a friendly message.
+    if (/429|allowance|522|502|503|504|timed out|unreachable/i.test(lastErr)) {
+      lastErr = "a-amusement is on a break right now.";
+    }
   }
   // Keep the last good posts when the host is over its allowance or down.
   if (aamuCache.items.length && now - aamuCache.at < AAMU_STALE_TTL) return aamuCache.items;
