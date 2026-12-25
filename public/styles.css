@@ -1749,7 +1749,7 @@ section.tight { padding: 44px 0; }
 .water-bg {
   position: fixed;
   inset: 0;
-  z-index: -3;
+  z-index: -1;
   pointer-events: none;
   overflow: hidden;
 }
