@@ -1968,3 +1968,241 @@ section.tight { padding: 44px 0; }
 /* smoother image load */
 img { transition: opacity 0.35s ease; }
 img:not([src]) { opacity: 0; }
+
+/* ============================================================
+   persona-menu feel: extra motion (phase 2)
+   ============================================================ */
+
+/* page transition: diagonal slash wipe */
+@view-transition { navigation: auto; }
+::view-transition-old(root) {
+  animation: vt-slash-out 0.5s cubic-bezier(.7, 0, .3, 1) both;
+}
+::view-transition-new(root) {
+  animation: vt-slash-in 0.55s cubic-bezier(.7, 0, .3, 1) both;
+}
+@keyframes vt-slash-out {
+  0% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); opacity: 1; transform: translateX(0) skewX(0); filter: blur(0); }
+  100% { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); opacity: 0; transform: translateX(48px) skewX(-10deg); filter: blur(10px); }
+}
+@keyframes vt-slash-in {
+  0% { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); opacity: 0; transform: translateX(-48px) skewX(10deg); filter: blur(10px); }
+  100% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); opacity: 1; transform: translateX(0) skewX(0); filter: blur(0); }
+}
+
+/* nav: moving selection slab */
+.nav { position: relative; }
+.nav-indicator {
+  position: absolute;
+  top: 8px; bottom: 8px;
+  left: 0; width: 0;
+  background: #ffffff;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: left 0.32s cubic-bezier(.2, .8, .2, 1), width 0.32s cubic-bezier(.2, .8, .2, 1), opacity 0.2s ease;
+  filter: drop-shadow(3px 3px 0 rgba(2, 8, 34, 0.45));
+}
+.nav-indicator.show { opacity: 1; }
+.nav a { position: relative; z-index: 1; transition: color 0.15s ease, background 0.15s ease, transform 0.2s ease; }
+.nav a:hover { transform: translateY(-1px) translateX(1px); }
+
+/* section entrance: clip-path slash reveal */
+.js main > section {
+  opacity: 0;
+  transform: none;
+  clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  transition: opacity 0.6s cubic-bezier(.2, .8, .2, 1), clip-path 0.7s cubic-bezier(.7, 0, .3, 1);
+}
+.js main > section.seen {
+  opacity: 1;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* children stagger inside a seen section */
+.js main > section.seen .card,
+.js main > section.seen .rel-card,
+.js main > section.seen .link-card,
+.js main > section.seen .home-post,
+.js main > section.seen .video-card,
+.js main > section.seen .scrobble-card,
+.js main > section.seen .stat {
+  animation: rise-soft 0.55s cubic-bezier(.2, .8, .2, 1) both;
+}
+.js main > section.seen .card-grid > *:nth-child(1),
+.js main > section.seen .scrobble-grid > *:nth-child(1),
+.js main > section.seen .video-grid > *:nth-child(1),
+.js main > section.seen .link-grid > *:nth-child(1),
+.js main > section.seen .home-feed > *:nth-child(1),
+.js main > section.seen .stats > *:nth-child(1) { animation-delay: 0.05s; }
+.js main > section.seen .card-grid > *:nth-child(2),
+.js main > section.seen .scrobble-grid > *:nth-child(2),
+.js main > section.seen .video-grid > *:nth-child(2),
+.js main > section.seen .link-grid > *:nth-child(2),
+.js main > section.seen .home-feed > *:nth-child(2),
+.js main > section.seen .stats > *:nth-child(2) { animation-delay: 0.12s; }
+.js main > section.seen .card-grid > *:nth-child(3),
+.js main > section.seen .scrobble-grid > *:nth-child(3),
+.js main > section.seen .video-grid > *:nth-child(3),
+.js main > section.seen .link-grid > *:nth-child(3),
+.js main > section.seen .home-feed > *:nth-child(3),
+.js main > section.seen .stats > *:nth-child(3) { animation-delay: 0.19s; }
+.js main > section.seen .card-grid > *:nth-child(4),
+.js main > section.seen .scrobble-grid > *:nth-child(4),
+.js main > section.seen .video-grid > *:nth-child(4),
+.js main > section.seen .link-grid > *:nth-child(4),
+.js main > section.seen .home-feed > *:nth-child(4),
+.js main > section.seen .stats > *:nth-child(4) { animation-delay: 0.26s; }
+.js main > section.seen .card-grid > *:nth-child(5),
+.js main > section.seen .scrobble-grid > *:nth-child(5),
+.js main > section.seen .video-grid > *:nth-child(5),
+.js main > section.seen .link-grid > *:nth-child(5),
+.js main > section.seen .home-feed > *:nth-child(5),
+.js main > section.seen .stats > *:nth-child(5) { animation-delay: 0.33s; }
+.js main > section.seen .card-grid > *:nth-child(6),
+.js main > section.seen .scrobble-grid > *:nth-child(6),
+.js main > section.seen .video-grid > *:nth-child(6),
+.js main > section.seen .link-grid > *:nth-child(6),
+.js main > section.seen .home-feed > *:nth-child(6),
+.js main > section.seen .stats > *:nth-child(6) { animation-delay: 0.4s; }
+@keyframes rise-soft {
+  from { opacity: 0; transform: translateY(18px) skewY(2deg); }
+  to { opacity: 1; transform: none; }
+}
+
+/* heading slash reveal */
+.js main > section.seen h1,
+.js main > section.seen h2 {
+  animation: heading-slash 0.62s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes heading-slash {
+  from { opacity: 0; transform: translateX(-28px) skewX(-8deg); clip-path: inset(0 100% 0 0); }
+  to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
+}
+
+/* buttons: press feedback */
+.btn:active {
+  transform: translateY(2px) scale(0.97);
+  filter: drop-shadow(2px 2px 0 var(--btn-shadow));
+}
+.btn::before { transition: left 0.6s ease; }
+
+/* cards: stronger hover slash */
+.card.hoverable:hover, .rel-card:hover, .link-card:hover, .home-post:hover, .feed-card:hover, .video-card:hover, .scrobble-card:hover {
+  transform: translateY(-6px) rotate(-0.5deg) skewX(-1deg) scale(1.012);
+}
+.rel-art img, .video-thumb img, .release-art img { transition: transform 0.6s cubic-bezier(.2, .8, .2, 1); }
+.rel-card:hover .rel-art img, .video-card:hover .video-thumb img, .release-hero:hover .release-art img { transform: scale(1.08) rotate(-1deg); }
+
+/* feed rise: slide from left */
+@keyframes rise {
+  from { opacity: 0; transform: translateX(-18px) skewX(-4deg); }
+  to { opacity: 1; transform: none; }
+}
+
+/* watermark parallax */
+.page-head::after, .site-footer::before {
+  will-change: transform;
+  transition: transform 0.1s linear;
+}
+body { --wm-x: 0px; }
+.page-head::after { transform: translateY(-46%) skewX(-10deg) translateX(var(--wm-x)); }
+.site-footer::before { transform: translate(-50%, -50%) skewX(-10deg) translateX(calc(var(--wm-x) * -0.6)); }
+
+/* portrait 3d tilt stronger */
+.portrait.tilt {
+  transform: rotate(0deg) translateY(-6px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.02);
+}
+
+/* float chips: stronger bounce */
+.float-chip { animation: float 6s ease-in-out infinite; }
+.fc-1 { animation-duration: 5.2s; }
+.fc-2 { animation-duration: 6.1s; }
+.fc-3 { animation-duration: 7s; }
+
+/* ticker: slash skew on hover */
+.ticker:hover { transform: skewY(-2.4deg); transition: transform 0.3s ease; }
+
+/* quote card: glow pulse */
+.quote-card { transition: filter 0.3s ease, transform 0.3s ease; }
+.quote-card:hover { filter: drop-shadow(8px 8px 0 var(--panel-shadow)) brightness(1.05); transform: translateY(-3px) rotate(-0.3deg); }
+
+/* cta band: shimmer sweep */
+.cta-band { position: relative; overflow: hidden; }
+.cta-band::after {
+  content: "";
+  position: absolute;
+  top: 0; left: -120%;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+  transform: skewX(-20deg);
+  animation: cta-sweep 6s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes cta-sweep {
+  0% { left: -120%; }
+  60%, 100% { left: 130%; }
+}
+.cta-band > * { position: relative; z-index: 1; }
+
+/* input focus: slide underline */
+.msg-input, .link-search, .rel-search {
+  background-image: linear-gradient(var(--pink), var(--pink));
+  background-size: 0% 2px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.3s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.msg-input:focus, .link-search:focus, .rel-search:focus {
+  background-size: 100% 2px;
+}
+
+/* to-top: stronger pop */
+.to-top.show { animation: pop-in 0.35s cubic-bezier(.2, .8, .2, 1); }
+
+/* blåhaj float: add sway */
+@keyframes blahaj-bob {
+  0%, 100% { transform: translateY(0) rotate(-6deg) translateX(0); }
+  50% { transform: translateY(-10px) rotate(6deg) translateX(3px); }
+}
+
+/* scroll progress: taller + glow */
+.scroll-progress { height: 4px; box-shadow: 0 0 8px rgba(127, 224, 255, 0.6); }
+
+/* feed new badge pulse */
+.feed-new { animation: badge-pulse 1.6s ease-in-out infinite; }
+@keyframes badge-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 59, 107, 0.5); }
+  50% { transform: scale(1.06); box-shadow: 0 0 0 6px rgba(255, 59, 107, 0); }
+}
+
+/* hero status pulse stronger */
+.pulse { animation: pulse 1.8s infinite; }
+
+/* section number / eyebrow slide */
+.eyebrow { transition: transform 0.4s ease; }
+.js main > section.seen .eyebrow { animation: eyebrow-in 0.5s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes eyebrow-in {
+  from { opacity: 0; transform: translateX(-20px) skewX(-6deg); }
+  to { opacity: 1; transform: none; }
+}
+
+/* card hover glow ring */
+.card.hoverable:hover, .rel-card:hover, .link-card:hover {
+  box-shadow: 0 0 0 1px rgba(127, 224, 255, 0.35), 6px 6px 0 var(--panel-shadow);
+}
+
+/* image load fade */
+img { opacity: 1; }
+img[loading="lazy"] { opacity: 0; transition: opacity 0.5s ease; }
+img[loading="lazy"].loaded { opacity: 1; }
+
+/* stronger focus glow */
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; box-shadow: 0 0 0 3px rgba(127, 224, 255, 0.35); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-indicator, .cta-band::after { animation: none; }
+  .js main > section { clip-path: none; opacity: 1; }
+}

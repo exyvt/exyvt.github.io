@@ -844,6 +844,70 @@
     requestAnimationFrame(step);
   }
 
+  /* ---------- nav: moving selection slab ---------- */
+  (function () {
+    const nav = document.querySelector(".nav");
+    if (!nav) return;
+    const ind = document.createElement("span");
+    ind.className = "nav-indicator";
+    nav.appendChild(ind);
+    const links = Array.from(nav.querySelectorAll("a"));
+    function move(el) {
+      if (!el) { ind.classList.remove("show"); return; }
+      const nr = nav.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      ind.style.left = (r.left - nr.left) + "px";
+      ind.style.width = r.width + "px";
+      ind.classList.add("show");
+    }
+    const active = nav.querySelector("a.active") || links[0];
+    if (active) move(active);
+    links.forEach((a) => {
+      a.addEventListener("mouseenter", () => move(a));
+      a.addEventListener("focus", () => move(a));
+    });
+    nav.addEventListener("mouseleave", () => move(nav.querySelector("a.active") || active));
+    window.addEventListener("resize", () => move(nav.querySelector("a.active") || active));
+  })();
+
+  /* ---------- watermark parallax ---------- */
+  (function () {
+    let ticking = false;
+    window.addEventListener("scroll", () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY || 0;
+        document.body.style.setProperty("--wm-x", (y * 0.06).toFixed(1) + "px");
+        ticking = false;
+      });
+    }, { passive: true });
+  })();
+
+  /* ---------- image load fade ---------- */
+  (function () {
+    function mark(img) { if (img.complete) img.classList.add("loaded"); }
+    $$('img[loading="lazy"]').forEach((img) => {
+      mark(img);
+      img.addEventListener("load", () => img.classList.add("loaded"), { once: true });
+      img.addEventListener("error", () => img.classList.add("loaded"), { once: true });
+    });
+  })();
+
+  /* ---------- 3d tilt for cards ---------- */
+  (function () {
+    const targets = $$(".quote-card, .release-hero, .cta-band");
+    targets.forEach((el) => {
+      el.addEventListener("mousemove", (e) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `translateY(-3px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg)`;
+      });
+      el.addEventListener("mouseleave", () => { el.style.transform = ""; });
+    });
+  })();
+
   /* ---------- footer year ---------- */
   $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
 })();
