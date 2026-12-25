@@ -1,0 +1,700 @@
+/* exyvt site: theme, icons, feed, music, messages, small helpers */
+(function () {
+  "use strict";
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  /* ---------- icons ---------- */
+  const ICONS = window.EX_ICONS || {};
+  function iconSvg(name) {
+    const p = ICONS[name];
+    if (!p) return "";
+    return `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${p}"/></svg>`;
+  }
+  function paintIcons(root = document) {
+    $$("[data-icon]", root).forEach((el) => {
+      const svg = iconSvg(el.dataset.icon);
+      if (svg) el.innerHTML = svg;
+    });
+  }
+  paintIcons();
+
+  /* ---------- helpers ---------- */
+  const esc = (s = "") =>
+    String(s).replace(/[\u2013\u2014]/g, "-").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function timeAgo(iso) {
+    const t = new Date(iso).getTime();
+    if (!isFinite(t)) return "";
+    const diff = Math.max(0, Date.now() - t);
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return "just now";
+    if (mins < 60) return mins + "m ago";
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return hrs + "h ago";
+    const days = Math.floor(hrs / 24);
+    if (days < 7) return days + "d ago";
+    if (days < 35) return Math.floor(days / 7) + "w ago";
+    return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  }
+
+  function fmtDate(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return "";
+    return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  }
+
+  /* ---------- ui bits: scroll progress + back to top ---------- */
+  const progress = document.createElement("div");
+  progress.className = "scroll-progress";
+  progress.setAttribute("aria-hidden", "true");
+  document.body.appendChild(progress);
+
+  const toTop = document.createElement("button");
+  toTop.className = "to-top";
+  toTop.type = "button";
+  toTop.setAttribute("aria-label", "Back to top");
+  toTop.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>';
+  toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  document.body.appendChild(toTop);
+
+  let ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const h = document.documentElement;
+      const max = h.scrollHeight - h.clientHeight;
+      const pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+      progress.style.width = pct + "%";
+      toTop.classList.toggle("show", h.scrollTop > 600);
+      ticking = false;
+    });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- feed ---------- */
+  const SRC_ICON = { fediverse: "mastodon", aamusement: "aamusement", youtube: "youtube", github: "github", music: "applemusic", scrobbles: "lastdotfm" };
+  const SOURCE_LABEL = { fediverse: "Fediverse", aamusement: "a-amusement", youtube: "YouTube", github: "GitHub", music: "Music", scrobbles: "Scrobbles" };
+
+  function srcBadge(src) {
+    return `<span class="feed-src-badge">${iconSvg(SRC_ICON[src] || "mastodon")}</span>`;
+  }
+  function srcPill(src) {
+    return `<span class="src-pill">${iconSvg(SRC_ICON[src] || "mastodon")}<span>${SOURCE_LABEL[src] || src}</span></span>`;
+  }
+  function feedStats(item) {
+    if (!item.meta) return "";
+    return `<div class="feed-stats">
+      <span title="likes">${iconSvg("paw")} ${item.meta.likes}</span>
+      <span title="comments">${iconSvg("chat")} ${item.meta.comments}</span>
+      <span title="reposts">↻ ${item.meta.reposts}</span>
+    </div>`;
+  }
+
+  /* feed loader: server feed + direct a-amusement API fetch (docs: app.a-amu.uk/api-docs) */
+  const AAMU_BASE = "https://app.a-amu.uk";
+  const AAMU_API = `${AAMU_BASE}/api/v1/posts?username=exyvt&limit=40`;
+  const absAamu = (u) => (!u ? null : /^https?:\/\//i.test(u) ? u : AAMU_BASE + (String(u).startsWith("/") ? "" : "/") + u);
+  function mapAamu(data) {
+    if (!data || data.ok === false || !Array.isArray(data.posts)) return [];
+    const out = [];
+    for (const p of data.posts) {
+      const content = String(p.content || "").replace(/\s+/g, " ").trim().slice(0, 600);
+      const image = absAamu(p.image_url);
+      if (!content && !image) continue;
+      const author = p.author || {};
+      const reposter = p.reposted_by && typeof p.reposted_by === "object" ? p.reposted_by : null;
+      const repostName = reposter ? reposter.username : typeof p.reposted_by === "string" ? p.reposted_by : "";
+      const username = author.username || "user";
+      const date = new Date(p.created_at || p.reposted_at || "");
+      if (isNaN(date)) continue;
+      out.push({
+        source: "aamusement",
+        author: author.display_name || username,
+        handle: repostName ? `@${username} · reposted by @${repostName}` : `@${username}@a-amu.uk`,
+        text: content,
+        url: p.url || (p.id ? `${AAMU_BASE}/post.php?id=${p.id}` : AAMU_BASE),
+        date: date.toISOString(),
+        image,
+        avatar: absAamu(author.avatar_url) || "/assets/avatar.jpg",
+        meta: { likes: p.likes || 0, comments: p.comments || 0, reposts: p.reposts || 0 },
+      });
+    }
+    return out;
+  }
+  async function fetchFeed(force) {
+    let data = null;
+    try {
+      const res = await fetch("/api/feed" + (force ? "?t=" + Date.now() : ""), { cache: "no-store" });
+      if (res.ok) data = await res.json();
+    } catch (e) {}
+    if (!data || !Array.isArray(data.items)) data = { updatedAt: new Date().toISOString(), items: [], sources: [] };
+    const hasAamu = data.items.some((i) => i.source === "aamusement");
+    const aamuState = (data.sources || []).find((s) => s.id === "aamusement");
+    const aamuOverLimit = aamuState && !aamuState.ok && /429|allowance/i.test(aamuState.error || "");
+    if (!hasAamu && !aamuOverLimit) {
+      try {
+        const res = await fetch(AAMU_API, { cache: "no-store" });
+        if (res.ok) {
+          const extra = mapAamu(await res.json()).slice(0, 24);
+          if (extra.length) {
+            data.items = data.items.concat(extra).sort((a, b) => (a.date < b.date ? 1 : -1));
+            const st = data.sources.find((x) => x.id === "aamusement");
+            if (st) { st.ok = true; st.count = extra.length; delete st.error; }
+            else data.sources.push({ id: "aamusement", label: "a-amusement", ok: true, count: extra.length });
+            data.updatedAt = new Date().toISOString();
+          }
+        }
+      } catch (e) {}
+    }
+    return data;
+  }
+
+  const feedRoot = $("#feed-list");
+  if (feedRoot) {
+    const state = { items: [], filter: "all", shown: 24, sources: [], updatedAt: null, loading: false };
+    const tabs = $$("[data-filter]");
+    const updated = $("#feed-updated");
+    const refreshBtn = $("#feed-refresh");
+    const moreWrap = $("#feed-more");
+    const moreBtn = $("#feed-more-btn");
+    const newBadge = $("#feed-new");
+
+    function render() {
+      const list = state.items.filter((i) => state.filter === "all" || i.source === state.filter);
+      const slice = list.slice(0, state.shown);
+      if (!slice.length) {
+        feedRoot.innerHTML = `<div class="feed-empty">${state.loading ? "loading the feed…" : "no posts here yet."}</div>`;
+        if (moreWrap) moreWrap.hidden = true;
+        return;
+      }
+      feedRoot.innerHTML = slice.map(cardHtml).join("");
+      paintIcons(feedRoot);
+      if (moreWrap) moreWrap.hidden = list.length <= state.shown;
+      if (moreBtn) moreBtn.textContent = `Show more (${list.length - state.shown} left)`;
+    }
+
+    function cardHtml(item, idx) {
+      const src = item.source || "fediverse";
+      const media = item.image
+        ? `<a class="feed-media ${src === "music" || src === "scrobbles" ? "square" : ""}" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(item.title || "Open post")}">
+             <img src="${esc(item.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()">
+           </a>`
+        : "";
+      const title = item.title ? `<div class="feed-title">${esc(item.title)}</div>` : "";
+      const text = item.text ? `<p class="feed-text">${esc(item.text)}</p>` : "";
+      return `<article class="feed-card src-${src}" style="animation-delay:${Math.min(idx * 30, 300)}ms">
+        <div class="feed-avatar">
+          <img src="${esc(item.avatar || "/assets/avatar.jpg")}" alt="" loading="lazy" referrerpolicy="no-referrer">
+          ${srcBadge(src)}
+        </div>
+        <div class="feed-main">
+          <div class="feed-head">
+            ${srcPill(src)}
+            <span class="name">${esc(item.author || "exyvt")}</span>
+            <span class="handle">${esc(item.handle || "")}</span>
+            <span class="handle">·</span>
+            <time datetime="${esc(item.date)}" title="${esc(fmtDate(item.date))}">${esc(timeAgo(item.date))}</time>
+          </div>
+          ${title}
+          ${text}
+          ${media}
+          <div class="feed-foot">
+            <a class="feed-link" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">open post ↗</a>
+            ${feedStats(item)}
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function setTabs() {
+      tabs.forEach((t) => {
+        const f = t.dataset.filter;
+        const count = f === "all" ? state.items.length : state.items.filter((i) => i.source === f).length;
+        const face = $(".tab-label", t) || t;
+        const base = face.dataset.label || (face.dataset.label = face.textContent.trim());
+        face.textContent = `${base} · ${count}`;
+        t.classList.toggle("active", f === state.filter);
+        t.setAttribute("aria-pressed", f === state.filter ? "true" : "false");
+      });
+    }
+
+    function tickUpdated() {
+      if (!updated || !state.updatedAt) return;
+      const okCount = state.sources.filter((s) => s.ok).length;
+      updated.textContent = `updated ${timeAgo(state.updatedAt)} · ${state.items.length} posts from ${okCount} sources`;
+    }
+
+    async function load(force) {
+      if (state.loading) return;
+      state.loading = true;
+      if (refreshBtn) { refreshBtn.disabled = true; refreshBtn.classList.add("spinning"); }
+      if (!state.items.length) render();
+      const firstLoad = !state.updatedAt;
+      try {
+        const data = await fetchFeed(force);
+        if (!data.items.length && state.sources.every((s) => !s.ok) && !force && data.sources.length) throw new Error("empty");
+        state.items = Array.isArray(data.items) ? data.items : [];
+        state.sources = data.sources || [];
+        state.updatedAt = data.updatedAt;
+        tickUpdated();
+        if (!firstLoad && newBadge && state.items[0]) {
+          let seen = null;
+          try { seen = localStorage.getItem("exyvt-seen-post"); } catch (e) {}
+          if (seen && seen !== state.items[0].url) {
+            newBadge.hidden = false;
+            newBadge.textContent = "new posts are in ↑";
+            setTimeout(() => { newBadge.hidden = true; }, 8000);
+          }
+          try { localStorage.setItem("exyvt-seen-post", state.items[0].url); } catch (e) {}
+        } else if (firstLoad && state.items[0]) {
+          try { if (!localStorage.getItem("exyvt-seen-post")) localStorage.setItem("exyvt-seen-post", state.items[0].url); } catch (e) {}
+        }
+      } catch (err) {
+        if (!state.items.length) {
+          feedRoot.innerHTML = `<div class="feed-error"><p><strong>The feed could not load right now.</strong></p><p class="small">The live sources (fediverse, a-amusement, youtube, github, music) answer from the server. Try refresh in a moment, or open my profiles on the <a href="/links">links page</a>.</p></div>`;
+          if (updated) updated.textContent = "offline";
+        }
+      } finally {
+        state.loading = false;
+        if (refreshBtn) { refreshBtn.disabled = false; refreshBtn.classList.remove("spinning"); }
+        setTabs();
+        render();
+      }
+    }
+
+    tabs.forEach((t) => t.addEventListener("click", () => {
+      state.filter = t.dataset.filter;
+      state.shown = 24;
+      setTabs();
+      render();
+    }));
+    if (refreshBtn) refreshBtn.addEventListener("click", () => load(true));
+    if (moreBtn) moreBtn.addEventListener("click", () => { state.shown += 24; render(); });
+
+    load(false);
+    setInterval(() => { if (!document.hidden) load(true); }, 3 * 60 * 1000);
+    setInterval(tickUpdated, 30 * 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && state.updatedAt && Date.now() - new Date(state.updatedAt).getTime() > 3 * 60 * 1000) load(true);
+    });
+  }
+
+  /* ---------- home latest preview ---------- */
+  const homeFeed = $("#home-feed");
+  if (homeFeed) {
+    async function loadHomeFeed() {
+      try {
+        const data = await fetchFeed(false);
+        const items = (data.items || []).slice(0, 3);
+        if (!items.length) throw new Error("empty");
+        homeFeed.innerHTML = items.map((item) => {
+          const src = item.source || "fediverse";
+          return `<a class="home-post" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
+            <div class="feed-head">
+              ${srcPill(src)}
+              <time>${esc(timeAgo(item.date))}</time>
+            </div>
+            <b>${esc(item.title || item.text || "New post")}</b>
+            <span class="home-post-arrow">↗</span>
+          </a>`;
+        }).join("");
+        paintIcons(homeFeed);
+      } catch (e) {
+        homeFeed.innerHTML = `<div class="feed-empty small">the live feed is taking a nap. <a href="/feed">open the feed page →</a></div>`;
+      }
+    }
+    loadHomeFeed();
+    setInterval(() => { if (!document.hidden) loadHomeFeed(); }, 3 * 60 * 1000);
+  }
+
+  /* ---------- videos (home: latest 3, videos page: latest 12) ---------- */
+  const videoRoots = $$("[data-videos]");
+  if (videoRoots.length) {
+    const playIcon = '<span class="video-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>';
+    const videoCard = (v, idx) => `<a class="video-card" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" style="animation-delay:${Math.min(idx * 45, 270)}ms">
+      <div class="video-thumb">
+        <img src="${esc(v.image || (v.id ? `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg` : ""))}" alt="" loading="lazy" referrerpolicy="no-referrer">
+        ${playIcon}
+      </div>
+      <div class="video-body"><b>${esc(v.title || "video")}</b><small>${esc(fmtDate(v.date))}${v.text ? " · " + esc(v.text.slice(0, 80)) : ""}</small></div>
+    </a>`;
+    async function loadVideos(root, force) {
+      const limit = Number(root.dataset.videos) || 3;
+      const status = $(root.dataset.videoStatus ? `#${root.dataset.videoStatus}` : "__none__");
+      try {
+        const res = await fetch(`/api/videos?limit=${limit}` + (force ? "&t=" + Date.now() : ""), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const videos = (data.videos || []).slice(0, limit);
+        if (!videos.length) throw new Error("empty");
+        root.innerHTML = videos.map(videoCard).join("");
+        if (status) status.textContent = `live from youtube · updated ${timeAgo(data.updatedAt || new Date().toISOString())}`;
+      } catch (e) {
+        if (status) status.textContent = "the live list is not answering right now. the videos on this page may be older.";
+        if (!root.querySelector(".video-card")) {
+          root.innerHTML = `<div class="feed-empty small video-empty">the videos could not load. open <a class="inline-link" href="https://youtube.com/@exyvt" target="_blank" rel="noopener noreferrer">youtube.com/@exyvt</a> instead.</div>`;
+        }
+      }
+    }
+    videoRoots.forEach((root) => {
+      loadVideos(root, false);
+      setInterval(() => { if (!document.hidden) loadVideos(root, true); }, 5 * 60 * 1000);
+    });
+  }
+
+  /* ---------- music discography + live release data ---------- */
+  const discog = $("#discography");
+  const relSearch = $("#rel-search");
+  const randomBtn = $("#rel-random");
+  const randomOut = $("#rel-feature");
+  const filterBtns = $$("[data-rel]");
+  let releases = [];
+  let relFilter = "all";
+
+  const niceName = (t) => t.replace(/^[\u200b\u200c\u200d\ufeff]+/, "").trim();
+  const fmtDateShort = (d) => {
+    const dt = new Date(d + "T12:00:00Z");
+    if (isNaN(dt)) return d;
+    return dt.toLocaleDateString("en-US", { year: "numeric", month: "short" });
+  };
+  const kindLabel = (t) => (t === "single" ? "single" : t === "ep" ? "EP" : "album");
+
+  function applyLiveRelease() {
+    const latest = releases[0];
+    if (!latest) return;
+    const title = niceName(latest.title);
+    $$("[data-latest]").forEach((el) => {
+      const part = el.dataset.latest;
+      if (part === "title") el.textContent = title;
+      else if (part === "kind") el.textContent = kindLabel(latest.type);
+      else if (part === "date") el.textContent = fmtDate(latest.date);
+      else if (part === "meta") {
+        el.textContent = `${kindLabel(latest.type)} · ${fmtDate(latest.date)}${latest.artists && latest.artists.toLowerCase() !== "exyvt" ? " · " + latest.artists : ""}`;
+      }
+      else if (part === "art" && el.tagName === "IMG" && latest.art) { el.src = latest.art; el.alt = title + " cover art"; }
+      else if (part === "link" && latest.url) el.href = latest.url;
+      else if (part === "desc" && !title.toLowerCase().startsWith("shift9")) {
+        el.textContent = "the newest release on exy records. stream it on your favourite platform.";
+      }
+    });
+    $$("[data-count='releases']").forEach((el) => (el.textContent = releases.length));
+  }
+
+  function visibleReleases() {
+    const q = (relSearch && relSearch.value.trim().toLowerCase()) || "";
+    return releases.filter((r) => {
+      if (relFilter !== "all" && r.type !== relFilter) return false;
+      if (!q) return true;
+      return (niceName(r.title) + " " + (r.artists || "")).toLowerCase().includes(q);
+    });
+  }
+
+  function renderDiscog() {
+    const list = visibleReleases();
+    if (!list.length) {
+      discog.innerHTML = `<div class="feed-empty">${releases.length ? "no release matches that search." : "loading releases…"}</div>`;
+      return;
+    }
+    discog.innerHTML = list.map((r) => `
+      <a class="rel-card" href="${esc(r.url || "#")}" target="_blank" rel="noopener noreferrer">
+        <div class="rel-art">
+          ${r.art ? `<img src="${esc(r.art)}" alt="${esc(niceName(r.title))} cover art" loading="lazy" referrerpolicy="no-referrer">` : ""}
+          <span class="rel-kind">${esc(r.type)}</span>
+        </div>
+        <div class="rel-body">
+          <b>${esc(niceName(r.title))}</b>
+          <small>${esc(fmtDateShort(r.date))}${r.artists && r.artists.toLowerCase() !== "exyvt" ? " · " + esc(r.artists) : ""}</small>
+        </div>
+      </a>`).join("");
+  }
+
+  function setRelTabs() {
+    filterBtns.forEach((b) => {
+      const f = b.dataset.rel;
+      const count = f === "all" ? releases.length : releases.filter((r) => r.type === f).length;
+      const base = b.dataset.label || (b.dataset.label = b.textContent.trim());
+      b.textContent = `${base} · ${count}`;
+      b.classList.toggle("active", f === relFilter);
+      b.setAttribute("aria-pressed", f === relFilter ? "true" : "false");
+    });
+  }
+
+  async function loadMusic() {
+    let list = [];
+    try {
+      const res = await fetch("/api/music" + (loadMusic.again ? "?t=" + Date.now() : ""), { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        list = data.releases || [];
+      }
+    } catch (e) {}
+    if (!list.length) {
+      try {
+        const res = await fetch("/data/releases.json");
+        if (res.ok) list = await res.json();
+      } catch (e) {}
+    }
+    releases = list;
+    if (!releases.length) {
+      if (discog) discog.innerHTML = `<div class="feed-empty">the discography could not load. open <a href="https://open.spotify.com/artist/7C3OKLLYycjBF4eitqQCdS" target="_blank" rel="noopener noreferrer">spotify</a> instead.</div>`;
+      return;
+    }
+    applyLiveRelease();
+    if (discog) { setRelTabs(); renderDiscog(); }
+  }
+
+  if (discog || $$("[data-latest]").length) {
+    filterBtns.forEach((b) => b.addEventListener("click", () => {
+      relFilter = b.dataset.rel;
+      setRelTabs();
+      renderDiscog();
+    }));
+    if (relSearch) relSearch.addEventListener("input", renderDiscog);
+    if (randomBtn && randomOut) {
+      randomBtn.addEventListener("click", () => {
+        if (!releases.length) return;
+        const r = releases[Math.floor(Math.random() * releases.length)];
+        randomOut.hidden = false;
+        randomOut.innerHTML = `<a class="rel-feature" href="${esc(r.url || "#")}" target="_blank" rel="noopener noreferrer">
+          ${r.art ? `<img src="${esc(r.art)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}
+          <span><small>random pick · ${esc(r.type)} · ${esc(fmtDateShort(r.date))}</small><b>${esc(niceName(r.title))}</b></span>
+          <span class="link-arrow">↗</span>
+        </a>`;
+      });
+    }
+    loadMusic();
+    setInterval(() => { if (!document.hidden) { loadMusic.again = true; loadMusic(); } }, 5 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && releases.length) { loadMusic.again = true; loadMusic(); }
+    });
+  }
+
+  /* ---------- live scrobbles (music page) ---------- */
+  const scrobbleRoot = $("#scrobbles");
+  if (scrobbleRoot) {
+    const nowBox = $("#now-playing");
+    const scrobbleUpdated = $("#scrobble-updated");
+    let loadingScrobbles = false;
+
+    function scrobbleCard(l) {
+      const art = l.art
+        ? `<img src="${esc(l.art)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('no-art');this.remove()">`
+        : "";
+      return `<a class="scrobble-card" href="${esc(l.url || "https://listenbrainz.org/user/exyvt/")}" target="_blank" rel="noopener noreferrer">
+        <span class="scrobble-art">${art}</span>
+        <span class="scrobble-body">
+          <b>${esc(l.track)}</b>
+          <small>${esc(l.artist)}${l.album ? " · " + esc(l.album) : ""}</small>
+          <small class="scrobble-time">${esc(timeAgo(l.date))}</small>
+        </span>
+      </a>`;
+    }
+
+    function renderNow(l) {
+      if (!nowBox) return;
+      if (!l) { nowBox.hidden = true; nowBox.innerHTML = ""; return; }
+      nowBox.hidden = false;
+      nowBox.innerHTML = `<span class="pulse" aria-hidden="true"></span>
+        <span class="now-text"><small>playing now</small><b>${esc(l.track)} · ${esc(l.artist)}</b></span>`;
+    }
+
+    async function loadScrobbles(force) {
+      if (loadingScrobbles) return;
+      loadingScrobbles = true;
+      try {
+        const res = await fetch("/api/scrobbles?count=12" + (force ? "&t=" + Date.now() : ""), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const listens = data.listens || [];
+        renderNow(data.playingNow);
+        if (!listens.length) {
+          scrobbleRoot.innerHTML = `<div class="feed-empty small">no scrobbles came back. open <a href="https://listenbrainz.org/user/exyvt/" target="_blank" rel="noopener noreferrer">listenbrainz</a> instead.</div>`;
+        } else {
+          scrobbleRoot.innerHTML = listens.map(scrobbleCard).join("");
+        }
+        if (scrobbleUpdated) scrobbleUpdated.textContent = `updated ${timeAgo(data.updatedAt)} · it refreshes on its own`;
+      } catch (e) {
+        if (!scrobbleRoot.querySelector(".scrobble-card")) {
+          scrobbleRoot.innerHTML = `<div class="feed-empty small">the scrobbles could not load right now. open <a href="https://listenbrainz.org/user/exyvt/" target="_blank" rel="noopener noreferrer">listenbrainz</a> instead.</div>`;
+        }
+      } finally {
+        loadingScrobbles = false;
+      }
+    }
+
+    loadScrobbles(false);
+    setInterval(() => { if (!document.hidden) loadScrobbles(true); }, 60 * 1000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) loadScrobbles(true); });
+  }
+
+  /* ---------- anonymous message box ---------- */
+  $$(".msg-form").forEach((form) => {
+    const input = $(".msg-input", form);
+    const count = $(".msg-count", form);
+    const send = $(".msg-send", form);
+    const status = $(".msg-status", form);
+    const log = $(".msg-log", form);
+    const KEY = "exyvt-msgs";
+
+    function readLog() {
+      try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; }
+    }
+    function renderLog() {
+      if (!log) return;
+      const items = readLog().slice(-4).reverse();
+      log.hidden = !items.length;
+      log.innerHTML = items.map((m) => `<li><span>${esc(m.text)}</span><small>${esc(timeAgo(m.at))}</small></li>`).join("");
+    }
+    function updateCount() {
+      if (count && input) count.textContent = `${input.value.length} / 280`;
+    }
+    if (input) {
+      input.addEventListener("input", () => {
+        updateCount();
+        if (status && status.classList.contains("err")) { status.textContent = ""; status.className = "msg-status"; }
+      });
+      updateCount();
+    }
+    renderLog();
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!input || !send) return;
+      const text = input.value.replace(/\s+/g, " ").trim();
+      if (!text) {
+        if (status) { status.textContent = "Write a message first."; status.className = "msg-status err"; }
+        return;
+      }
+      send.disabled = true;
+      if (status) { status.textContent = "sending…"; status.className = "msg-status"; }
+      try {
+        const res = await fetch("/api/message", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || "The message did not go through.");
+        input.value = "";
+        updateCount();
+        if (status) { status.textContent = "sent! it reaches exyvt as a voice message on telegram. nobody sees your name."; status.className = "msg-status ok"; }
+        const items = readLog();
+        items.push({ text, at: new Date().toISOString() });
+        try { localStorage.setItem(KEY, JSON.stringify(items.slice(-8))); } catch (err) {}
+        renderLog();
+      } catch (err) {
+        if (status) { status.textContent = err.message || "The message did not go through. Try again soon."; status.className = "msg-status err"; }
+      } finally {
+        send.disabled = false;
+      }
+    });
+  });
+
+  /* ---------- links page quick filter ---------- */
+  const linkSearch = $("#link-search");
+  if (linkSearch) {
+    linkSearch.addEventListener("input", () => {
+      const q = linkSearch.value.trim().toLowerCase();
+      $$(".link-group").forEach((group) => {
+        let shown = 0;
+        $$(".link-card", group).forEach((card) => {
+          const hit = !q || card.textContent.toLowerCase().includes(q);
+          card.hidden = !hit;
+          if (hit) shown++;
+        });
+        group.hidden = shown === 0;
+      });
+    });
+  }
+
+  /* ---------- bars animate on view ---------- */
+  const bars = $$(".bar i[data-w]");
+  if (bars.length) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.style.width = e.target.dataset.w + "%";
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.2 });
+    bars.forEach((b) => io.observe(b));
+  }
+
+  /* ---------- copy buttons (email) ---------- */
+  $$("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const value = btn.dataset.copy;
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(value);
+        ok = true;
+      } catch (e) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = value;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          ok = document.execCommand("copy");
+          ta.remove();
+        } catch (err) {}
+      }
+      const old = btn.dataset.label || (btn.dataset.label = btn.textContent.trim());
+      btn.textContent = ok ? "copied!" : "copy failed";
+      btn.classList.toggle("done", ok);
+      setTimeout(() => { btn.textContent = old; btn.classList.remove("done"); }, 1800);
+    });
+  });
+
+  /* ---------- next page slab from the nav ---------- */
+  (function () {
+    const main = $("#main");
+    const links = $$(".nav a");
+    if (!main || links.length < 2) return;
+    const path = location.pathname.replace(/\/$/, "") || "/";
+    const idx = links.findIndex((a) => (a.getAttribute("href").replace(/\/$/, "") || "/") === path);
+    const next = links[(idx + 1) % links.length];
+    if (!next && idx < 0) return;
+    if (idx < 0) return;
+    const wrapEl = document.createElement("div");
+    wrapEl.className = "page-next";
+    wrapEl.innerHTML = `<div class="wrap-narrow"><a class="next-card" href="${next.getAttribute("href")}">
+      <span><small>next page</small><b>${esc(next.textContent.trim())}</b></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></div>`;
+    const footer = $(".site-footer");
+    if (footer && footer.parentNode) footer.parentNode.insertBefore(wrapEl, footer);
+    else main.appendChild(wrapEl);
+  })();
+
+  /* ---------- reveal sections on scroll ---------- */
+  (function () {
+    const sections = $$("main > section");
+    if (!sections.length) return;
+    if (!("IntersectionObserver" in window)) return;
+    document.documentElement.classList.add("js");
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add("seen");
+          io.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -40px 0px", threshold: 0.01 });
+    const vh = window.innerHeight || 800;
+    sections.forEach((s) => {
+      const r = s.getBoundingClientRect();
+      if (r.top < vh * 0.9) s.classList.add("seen");
+      else io.observe(s);
+    });
+  })();
+
+  /* ---------- footer year ---------- */
+  $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
+})();
