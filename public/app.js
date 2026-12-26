@@ -914,23 +914,34 @@
     ind.className = "nav-indicator";
     nav.appendChild(ind);
     const links = Array.from(nav.querySelectorAll("a"));
+    const active = nav.querySelector("a.active") || links[0];
     function move(el) {
       if (!el) { ind.classList.remove("show"); return; }
       const nr = nav.getBoundingClientRect();
       const r = el.getBoundingClientRect();
-      ind.style.left = (r.left - nr.left) + "px";
+      ind.style.transform = `translateX(${(r.left - nr.left).toFixed(1)}px)`;
       ind.style.width = r.width + "px";
       ind.classList.add("show");
     }
-    const active = nav.querySelector("a.active") || links[0];
+    function rest() {
+      nav.classList.remove("hovering");
+      move(active);
+    }
     if (active) move(active);
     links.forEach((a) => {
-      a.addEventListener("mouseenter", () => move(a));
-      a.addEventListener("focus", () => move(a));
+      a.addEventListener("mouseenter", () => {
+        nav.classList.add("hovering");
+        move(a);
+      });
+      a.addEventListener("focus", () => {
+        nav.classList.add("hovering");
+        move(a);
+      });
+      a.addEventListener("blur", rest);
     });
-    nav.addEventListener("mouseleave", () => move(nav.querySelector("a.active") || active));
-    nav.addEventListener("scroll", () => move(nav.querySelector("a.active") || active), { passive: true });
-    window.addEventListener("resize", () => move(nav.querySelector("a.active") || active));
+    nav.addEventListener("mouseleave", rest);
+    nav.addEventListener("scroll", () => move(active), { passive: true });
+    window.addEventListener("resize", () => move(active));
   })();
 
   /* ---------- watermark parallax ---------- */
@@ -1459,12 +1470,17 @@
       e.preventDefault();
       if (leaving) return;
       leaving = true;
+      const wipe = document.createElement("div");
+      wipe.className = "page-wipe";
+      wipe.setAttribute("aria-hidden", "true");
+      document.body.appendChild(wipe);
       document.body.classList.add("page-leaving");
-      setTimeout(() => { location.href = url.href; }, 240);
+      setTimeout(() => { location.href = url.href; }, 230);
     });
     window.addEventListener("pageshow", () => {
       leaving = false;
       document.body.classList.remove("page-leaving");
+      document.querySelectorAll(".page-wipe").forEach((el) => el.remove());
     });
   })();
 

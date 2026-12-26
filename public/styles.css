@@ -2795,3 +2795,101 @@ html.motion-lite { scroll-behavior: auto; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .site-header { background: #04125c; }
 }
+
+/* ============================================================
+   POLISH LAYER: page wipes + menu bar motion
+   ============================================================ */
+
+/* page entry: quick slash-in for the new page */
+@keyframes pageIn {
+  from { opacity: 0; transform: translateX(26px) skewX(-3deg); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+.motion-full main { animation: pageIn 0.52s cubic-bezier(.2, .8, .2, 1) both; }
+
+/* cross-document view transitions: diagonal slab wipe */
+@view-transition { navigation: auto; }
+::view-transition-group(root) { animation-duration: 0.58s; }
+::view-transition-old(root) {
+  z-index: 2;
+  animation: page-wipe-out 0.46s cubic-bezier(.65, 0, .35, 1) both;
+}
+::view-transition-new(root) {
+  z-index: 1;
+  animation: page-wipe-in 0.58s cubic-bezier(.65, 0, .35, 1) both;
+}
+@keyframes page-wipe-out {
+  0% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); transform: translateX(0) skewX(0); opacity: 1; filter: blur(0); }
+  60% { opacity: 1; }
+  100% { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); transform: translateX(40px) skewX(-9deg); opacity: 0.25; filter: blur(10px); }
+}
+@keyframes page-wipe-in {
+  0% { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); transform: translateX(-44px) skewX(9deg); opacity: 0.4; filter: blur(10px); }
+  100% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); transform: translateX(0) skewX(0); opacity: 1; filter: blur(0); }
+}
+
+/* fallback wipe for browsers without view transitions */
+.page-wipe {
+  position: fixed; inset: -12%; z-index: 9998; pointer-events: none;
+  background: linear-gradient(114deg, #7fe0ff 0 22%, #ff2d5e 22% 29%, #0522a8 29% 100%);
+  transform: translateX(115%) skewX(-8deg);
+  will-change: transform;
+}
+.page-leaving main { animation: page-out 0.24s cubic-bezier(.6, 0, .3, 1) both; }
+.page-leaving .page-wipe { animation: page-wipe-cover 0.24s cubic-bezier(.65, 0, .35, 1) forwards; }
+@keyframes page-out {
+  to { opacity: 0; transform: translateX(-34px) skewX(-6deg); filter: blur(6px); }
+}
+@keyframes page-wipe-cover {
+  from { transform: translateX(115%) skewX(-8deg); }
+  to { transform: translateX(0) skewX(-8deg); }
+}
+
+/* menu bar: slab tracks the pointer, text flips to ink, shine sweeps */
+.motion-full .nav a {
+  background: transparent;
+  transition: color 0.18s ease, transform 0.22s cubic-bezier(.2, .8, .2, 1);
+  will-change: transform;
+}
+.motion-full .nav a::after { display: none; }
+.motion-full .nav a::before {
+  content: "";
+  position: absolute; top: 0; left: -130%;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 45, 94, 0.22), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.5s ease;
+  pointer-events: none;
+}
+.motion-full .nav a:hover::before { left: 140%; }
+.motion-full .nav a:hover,
+.motion-full .nav a.active {
+  background: transparent;
+  color: var(--hdr-active-ink);
+  text-shadow: none;
+}
+.motion-full .nav a:hover { transform: translateY(-1px) skewX(-2deg) scale(1.04); }
+.motion-full .nav a:active { transform: translateY(1px) scale(0.96); }
+.motion-full .nav-indicator {
+  left: 0;
+  z-index: 0;
+  background: #ffffff;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  transition: transform 0.36s cubic-bezier(.22, 1.15, .3, 1), width 0.36s cubic-bezier(.22, 1.15, .3, 1), top 0.24s ease, bottom 0.24s ease, opacity 0.18s ease, box-shadow 0.2s ease;
+  box-shadow: 0 0 0 rgba(127, 224, 255, 0);
+}
+.motion-full .nav.hovering .nav-indicator {
+  top: 5px;
+  bottom: 5px;
+  box-shadow: 0 0 16px rgba(127, 224, 255, 0.55);
+}
+.motion-lite .nav a:active { transform: scale(0.96); }
+
+/* lighter page changes on phones and older browsers */
+@media (prefers-reduced-motion: reduce), (max-width: 680px), (pointer: coarse) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-group(root) { animation: none !important; }
+  .motion-full main { animation: none !important; }
+  .page-wipe { display: none !important; }
+}
