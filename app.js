@@ -154,7 +154,7 @@
   async function fetchFeed(force) {
     let data = null;
     try {
-      const res = await fetch("https://exyvt-machjg-preview.freebuff.site/api/feed" + (force ? "?t=" + Date.now() : ""), { cache: "no-store" });
+      const res = await fetch("/api/feed" + (force ? "?t=" + Date.now() : ""), { cache: "no-store" });
       if (res.ok) data = await res.json();
     } catch (e) {}
     if (!data || !Array.isArray(data.items)) data = { updatedAt: new Date().toISOString(), items: [], sources: [] };
@@ -367,7 +367,7 @@
       const limit = Number(root.dataset.videos) || 3;
       const status = $(root.dataset.videoStatus ? `#${root.dataset.videoStatus}` : "__none__");
       try {
-        const res = await fetch(`https://exyvt-machjg-preview.freebuff.site/api/videos?limit=${limit}` + (force ? "&t=" + Date.now() : ""), { cache: "no-store" });
+        const res = await fetch(`/api/videos?limit=${limit}` + (force ? "&t=" + Date.now() : ""), { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         const videos = (data.videos || []).slice(0, limit);
@@ -467,7 +467,7 @@
   async function loadMusic() {
     let list = [];
     try {
-      const res = await fetch("https://exyvt-machjg-preview.freebuff.site/api/music" + (loadMusic.again ? "?t=" + Date.now() : ""), { cache: "no-store" });
+      const res = await fetch("/api/music" + (loadMusic.again ? "?t=" + Date.now() : ""), { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         list = data.releases || [];
@@ -547,7 +547,7 @@
       if (loadingScrobbles) return;
       loadingScrobbles = true;
       try {
-        const res = await fetch("https://exyvt-machjg-preview.freebuff.site/api/scrobbles?count=12" + (force ? "&t=" + Date.now() : ""), { cache: "no-store" });
+        const res = await fetch("/api/scrobbles?count=12" + (force ? "&t=" + Date.now() : ""), { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         const listens = data.listens || [];
@@ -613,7 +613,7 @@
       send.disabled = true;
       if (status) { status.textContent = "sending…"; status.className = "msg-status"; }
       try {
-        const res = await fetch("https://exyvt-machjg-preview.freebuff.site/api/message", {
+        const res = await fetch("/api/message", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ text }),
@@ -742,7 +742,7 @@
   if (homeNow) {
     async function loadHomeNow() {
       try {
-        const res = await fetch("https://exyvt-machjg-preview.freebuff.site/api/scrobbles?count=1", { cache: "no-store" });
+        const res = await fetch("/api/scrobbles?count=1", { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         const l = data.playingNow || (data.listens && data.listens[0]);
@@ -890,7 +890,7 @@
       if (!force && loadedAt && Date.now() - loadedAt < 60000) return;
       loading = true;
       try {
-        const res = await fetch("https://exyvt-machjg-preview.freebuff.site/api/stats" + (force ? "?t=" + Date.now() : ""), { cache: "no-store" });
+        const res = await fetch("/api/stats" + (force ? "?t=" + Date.now() : ""), { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         loadedAt = Date.now();
