@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>videos · exyvt's site (v3)</title>
+  <meta name="description" content="Videos by exyvt: music videos, long form videos, shorts and THE BLÅHAJCAST podcast. The page loads the latest uploads from YouTube.">
+  <meta name="theme-color" content="#04156b">
+  <meta property="og:title" content="videos · exyvt's site (v3)">
+  <meta property="og:description" content="Music videos, long form videos and THE BLÅHAJCAST, live from YouTube.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/assets/avatar.jpg">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/avatar.jpg">
+  <link rel="alternate" type="application/rss+xml" title="exyvt feed" href="/feed.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&family=League+Spartan:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="exyvt home">
+        exyvt
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/music">Music</a>
+        <a href="/videos" class="active" aria-current="page">Videos</a>
+        <a href="/projects">Projects</a>
+        <a href="/feed">Feed</a>
+        <a href="/contact">Contact</a>
+        <a href="/links">Links</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="wrap">
+        <span class="eyebrow">videos</span>
+        <h1>waste a <span class="grad-text">weekend</span>.</h1>
+        <p class="lead">music videos, long form videos and the blåhajcast. the page loads the newest uploads from youtube on its own, so it never gets out of date.</p>
+        <div class="hero-actions" style="margin-top:22px;margin-bottom:0">
+          <a class="btn btn-primary" href="https://youtube.com/@exyvt" target="_blank" rel="noopener noreferrer"><span data-icon="youtube"></span>youtube.com/@exyvt</a>
+          <a class="btn btn-ghost" href="https://www.youtube.com/watch?v=3VoWy6O45y4" target="_blank" rel="noopener noreferrer">blåhajcast ep. 01</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="tight">
+      <div class="wrap">
+        <div class="video-grid" id="video-list" data-videos="12" data-video-status="video-status" aria-live="polite">
+          <div class="feed-empty small video-empty">loading videos from youtube…</div>
+        </div>
+        <p class="video-status" id="video-status">loading…</p>
+        <p class="video-note">the blåhaj crew talks about tech news and other events in the blåhajcast. new episodes come once in a lifetime. old phones get a full day in 2026 too: the Nokia 6700 slide, the C2-01 and the Xperia arc S all got their own episode.</p>
+      </div>
+    </section>
+
+    <section class="tight">
+      <div class="wrap">
+        <div class="card-grid grid-2">
+          <article class="card hoverable">
+            <span class="eyebrow">music video</span>
+            <h3>shift9</h3>
+            <p>the music video for shift9, shot and cut by me. the first song i coded in ruby. the full project is open source on github.</p>
+            <div class="tag-row">
+              <a class="btn btn-primary btn-sm" href="https://www.youtube.com/watch?v=RBFTSF-pRcs" target="_blank" rel="noopener noreferrer">watch the mv ↗</a>
+              <a class="btn btn-ghost btn-sm" href="/music">hear the single</a>
+              <a class="btn btn-ghost btn-sm" href="https://github.com/exyvt/shift9" target="_blank" rel="noopener noreferrer">code on github ↗</a>
+            </div>
+          </article>
+          <article class="card hoverable">
+            <span class="eyebrow">podcast</span>
+            <h3>THE BLÅHAJCAST</h3>
+            <p>episode 01: MusicPro.live, the complete experience. the crew goes through the whole app, start to finish.</p>
+            <div class="tag-row">
+              <a class="btn btn-primary btn-sm" href="https://www.youtube.com/watch?v=3VoWy6O45y4" target="_blank" rel="noopener noreferrer">watch episode 01 ↗</a>
+              <a class="btn btn-ghost btn-sm" href="/projects">the blåhaj corner</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>© <span data-year>2026</span> Exy Records. made by exyvt.</span>
+      <div class="footer-links">
+        <a href="/music">Music</a>
+        <a href="/videos">Videos</a>
+        <a href="/projects">Projects</a>
+        <a href="/feed">Feed</a>
+        <a href="/contact">Contact</a>
+        <a href="/links">Links</a>
+        <a href="/feed.xml">RSS</a>
+        <a href="mailto:exyvt@icloud.com">Email</a>
+      </div>
+    </div>
+  </footer>
+  <script src="/icons.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>

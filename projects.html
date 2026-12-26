@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>projects · exyvt's site (v3)</title>
+  <meta name="description" content="Projects by exyvt: Tonal (last.fm for iOS), a-amu-ios (a-amusement client), Frigga V5Z trip read, Exy Records, TEA and my tech collection.">
+  <meta name="theme-color" content="#04156b">
+  <meta property="og:title" content="projects · exyvt's site (v3)">
+  <meta property="og:description" content="Small, careful apps and hardware experiments.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/assets/avatar.jpg">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&family=League+Spartan:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="exyvt home">
+        exyvt
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/music">Music</a>
+        <a href="/videos">Videos</a>
+        <a href="/projects" class="active" aria-current="page">Projects</a>
+        <a href="/feed">Feed</a>
+        <a href="/contact">Contact</a>
+        <a href="/links">Links</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="wrap">
+        <span class="eyebrow">projects</span>
+        <h1>i build <span class="grad-text">small things</span> carefully.</h1>
+        <p class="lead">swift apps, hardware writeups and a few experiments. everything here is made in my free time, mostly on a MacBook Air M5.</p>
+      </div>
+    </section>
+
+    <section class="tight">
+      <div class="wrap">
+        <div class="card-grid grid-2">
+          <article class="card hoverable">
+            <div class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div>
+            <div class="tag-row" style="margin:0 0 12px"><span class="chip coral">swift</span><span class="chip">swiftui</span><span class="chip">iOS 17+</span></div>
+            <h3 style="font-size:1.6rem">tonal</h3>
+            <p>a last.fm client for iOS, packed with deep analytics, a long scrobble history, manual scrobbling and a fluid glass interface. about 4,100 lines of swift.</p>
+            <ul class="proj-list">
+              <li>stats, fun facts and milestones for your whole music profile</li>
+              <li>browse your last 1,000 scrobbles in list and chart views</li>
+              <li>explore any artist, album or track with global stats</li>
+              <li>manual scrobbling of single tracks or whole albums</li>
+              <li>custom accent colors, fonts, theme modes and card styles</li>
+            </ul>
+            <div class="tag-row">
+              <a class="btn btn-primary btn-sm" href="https://github.com/exyvt/tonal" target="_blank" rel="noopener noreferrer">view on github ↗</a>
+            </div>
+          </article>
+
+          <article class="card hoverable">
+            <div class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg></div>
+            <div class="tag-row" style="margin:0 0 12px"><span class="chip coral">swift</span><span class="chip">swiftui</span><span class="chip">iOS 26</span></div>
+            <h3 style="font-size:1.6rem">a-amu-ios</h3>
+            <p>the first and only native iOS client for <strong>a-amusement</strong>, the social platform my boyfriend <a href="https://github.com/ralseimai" target="_blank" rel="noopener noreferrer" class="inline-link">ralseimai</a> built. v2.0.0 is a full native rewrite with liquid glass. i only work on the iOS client. the platform itself is not my project.</p>
+            <ul class="proj-list">
+              <li>glass post cards, pull to refresh and infinite scroll</li>
+              <li>swipe to like, comment or repost straight from the card</li>
+              <li>full screen comments, search, trends and notifications</li>
+              <li>home screen widgets, siri shortcut and streak calendar</li>
+              <li>custom fonts, colors, backgrounds, card roundness and more</li>
+            </ul>
+            <div class="tag-row">
+              <a class="btn btn-primary btn-sm" href="https://github.com/exyvt/a-amu-ios" target="_blank" rel="noopener noreferrer">view on github ↗</a>
+            </div>
+          </article>
+
+          <article class="card hoverable">
+            <div class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5l3 3-8.5 8.5H6v-3zM17 4l3 3-2 2-3-3z"/><path d="M4 20h16"/></svg></div>
+            <div class="tag-row" style="margin:0 0 12px"><span class="chip coral">hardware</span><span class="chip">python</span><span class="chip">GPX</span></div>
+            <h3 style="font-size:1.6rem">frigga v5z trip read</h3>
+            <p>a shipment company left a small single-use tracker behind. the box looked dead and the flash was empty. i still got the whole trip out of it, as a GPX file, and wrote down every step so you can do the same.</p>
+            <ul class="proj-list">
+              <li>read the USB side, imaged the 2.5 MB disk and tested the serial port</li>
+              <li>found the public lookup endpoint inside the official app</li>
+              <li>turned the record into a GPX track with temperature and light notes</li>
+            </ul>
+            <div class="tag-row">
+              <a class="btn btn-primary btn-sm" href="https://gist.github.com/exyvt/70acf9532fd88d393f839ab54fd9ad97" target="_blank" rel="noopener noreferrer">read the gist ↗</a>
+            </div>
+          </article>
+
+          <article class="card hoverable">
+            <div class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></div>
+            <div class="tag-row" style="margin:0 0 12px"><span class="chip coral">in the works</span><span class="chip">read-only</span></div>
+            <h3 style="font-size:1.6rem">TEA: the exyvt app</h3>
+            <p>one quiet place for everything i make: music releases, photo projects, writing and tech posts. no messages, no comments, no feed noise. just the work.</p>
+            <p class="small muted">a hub for the whole exyvt universe. until it is out, this site and my <a href="/feed" class="inline-link">feed page</a> do the job. the old 2025 build is still on <a href="https://mega.nz/file/eqoAFKoL#E9nyrREaNZ9erXvBbc3P8JnAqF4zzkj1bkFIjO6HHFs" target="_blank" rel="noopener noreferrer" class="inline-link">MEGA ↗</a>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="tight">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="eyebrow">from the old site</span>
+            <h2>the blåhaj corner.</h2>
+          </div>
+          <p>everything from my old google site that still lives: the bot, the news channel, the podcast and the crew.</p>
+        </div>
+        <div class="card-grid grid-2">
+          <article class="card hoverable">
+            <div class="card-ico"><span data-icon="telegram" style="display:inline-flex;width:22px;height:22px"></span></div>
+            <span class="num">TELEGRAM · BETA</span>
+            <h3>exyvt's bot</h3>
+            <p>the bot for everything exyvt. still in beta, still answers when it feels like it.</p>
+            <div class="tag-row">
+              <a class="btn btn-primary btn-sm" href="https://t.me/exyvtbot" target="_blank" rel="noopener noreferrer">open @exyvtbot ↗</a>
+            </div>
+          </article>
+          <article class="card hoverable">
+            <div class="card-ico"><span data-icon="telegram" style="display:inline-flex;width:22px;height:22px"></span></div>
+            <span class="num">TELEGRAM · NEWS</span>
+            <h3>BLÅHAJ NEWS</h3>
+            <div class="tag-row">
+              <a class="btn btn-primary btn-sm" href="https://t.me/exychannel" target="_blank" rel="noopener noreferrer">open @exychannel ↗</a>
+            </div>
+          </article>
+          <article class="card hoverable">
+            <div class="card-ico"><span data-icon="youtube" style="display:inline-flex;width:22px;height:22px"></span></div>
+            <span class="num">PODCAST · EPISODE 01</span>
+            <h3>THE BLÅHAJCAST</h3>
+            <p>the members of the blåhaj crew talk about events and tech news. new episodes come once in a lifetime. episode 01: MusicPro.live, the complete experience.</p>
+            <div class="tag-row">
+              <a class="btn btn-primary btn-sm" href="https://www.youtube.com/watch?v=3VoWy6O45y4" target="_blank" rel="noopener noreferrer">watch episode 01 ↗</a>
+            </div>
+          </article>
+          <article class="card hoverable">
+            <div class="card-ico"><span data-icon="paw" style="display:inline-flex;width:22px;height:22px"></span></div>
+            <span class="num">THE CREW</span>
+            <h3>the blåhaj crew</h3>
+            <p>the people behind the bot, the channel and the podcast: <strong>@exyvt</strong>, <strong>@lumanesence</strong>, <strong>@epicmate69</strong> and <strong>Olaf</strong>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="eyebrow">label</span>
+            <h2>exy records</h2>
+          </div>
+          <p>my own label. i put my music out myself, so nothing stands between me and the people who listen.</p>
+        </div>
+        <div class="card">
+          <div class="card-grid grid-3" style="align-items:center">
+            <div>
+              <span class="num">2011 to now</span>
+              <h3>a home for my releases</h3>
+              <p>from the first trials on SoundCloud to full albums like <em>project hyperpop</em> and <em>edm+</em>. earlier i tried distributors, but a community-first, independent way works better for me.</p>
+            </div>
+            <div>
+              <span class="num">albums</span>
+              <p><strong style="color:var(--ink)">project hyperpop</strong> (2024)<br><strong style="color:var(--ink)">edm+</strong> (2025)<br><strong style="color:var(--ink)">THE TRACKS THAT BIND US</strong>: Project Lilithesence 2026 soundtrack, with Lumanesence!</p>
+            </div>
+            <div>
+              <span class="num">latest</span>
+              <p><strong style="color:var(--ink)">shift9</strong> (2026): the first song i coded in Ruby. the full project is open source on GitHub.</p>
+              <div class="tag-row">
+                <a class="btn btn-primary btn-sm" href="https://open.spotify.com/artist/7C3OKLLYycjBF4eitqQCdS" target="_blank" rel="noopener noreferrer">listen on spotify</a>
+                <a class="btn btn-ghost btn-sm" href="https://github.com/exyvt/shift9" target="_blank" rel="noopener noreferrer">shift9 on github ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="eyebrow">collection</span>
+            <h2>my tech collection</h2>
+          </div>
+          <p>i collect old devices, open them, repair them and get them working again. the full list lives on my notion page.</p>
+        </div>
+        <div class="card">
+          <div class="tech-groups">
+            <div class="tg">
+              <h4>phones</h4>
+              <p>iPhone 4 · iPhone 15 Pro · Nokia C2-01 · Nokia 6700s · Lumia 640 · Sony Xperia arc S · Huawei Mate 9 · Samsung Galaxy Note 10+</p>
+            </div>
+            <div class="tg">
+              <h4>handhelds &amp; consoles</h4>
+              <p>PSP-1000 · Mario Game &amp; Watch · PlayStation 2 Slim · Wii · Xbox One X</p>
+            </div>
+            <div class="tg">
+              <h4>audio</h4>
+              <p>Numark Party Mix MKII controller · multiple Sony speakers · a desk amplifier on Philips speakers · Sony WF-C710N earbuds</p>
+            </div>
+            <div class="tg">
+              <h4>cameras</h4>
+              <p>Nikon D3200 · Nikon AF-S DX Zoom-Nikkor 18-135mm f/3.5-5.6G IF-ED · Olympus T-100</p>
+            </div>
+            <div class="tg">
+              <h4>small computers</h4>
+              <p>MacBook Air M5 · Lenovo ThinkPad L380 · Raspberry Pi 5 · Asus Chromebook</p>
+            </div>
+            <div class="tg">
+              <h4>also</h4>
+              <p>a Frigga V5Z shipment tracker, opened and read end to end</p>
+            </div>
+          </div>
+          <div class="tag-row" style="margin-top:22px">
+            <a class="btn btn-ghost btn-sm" href="https://app.notion.com/p/exyvt-s-tech-collection-369d59f5d2268015b659f4e4fca382f6?source=copy_link" target="_blank" rel="noopener noreferrer">full list on notion ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tight">
+      <div class="wrap">
+        <div class="cta-band">
+          <div>
+            <h2>got a bug, or a cool idea?</h2>
+            <p>open an issue on github, or send me a message. i made all of this for fun, and because i wanted nice things to use.</p>
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://github.com/exyvt" target="_blank" rel="noopener noreferrer">github.com/exyvt ↗</a>
+            <a class="btn btn-ghost" href="mailto:exyvt@icloud.com">email me</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>© <span data-year>2026</span> Exy Records. made by exyvt.</span>
+      <div class="footer-links">
+        <a href="/music">Music</a>
+        <a href="/videos">Videos</a>
+        <a href="/projects">Projects</a>
+        <a href="/feed">Feed</a>
+        <a href="/contact">Contact</a>
+        <a href="/links">Links</a>
+        <a href="/feed.xml">RSS</a>
+        <a href="mailto:exyvt@icloud.com">Email</a>
+      </div>
+    </div>
+  </footer>
+  <script src="/icons.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>

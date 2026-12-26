@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>feed · exyvt's site (v3)</title>
+  <meta name="description" content="Everything exyvt posts in one place: latest from the fediverse, a-amusement, YouTube, GitHub and music releases, updated automatically.">
+  <meta name="theme-color" content="#04156b">
+  <meta property="og:title" content="feed · exyvt's site (v3)">
+  <meta property="og:description" content="Everything i post, in one place.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/assets/avatar.jpg">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="alternate" type="application/rss+xml" title="exyvt feed" href="/feed.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&family=League+Spartan:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="exyvt home">
+        exyvt
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/music">Music</a>
+        <a href="/videos">Videos</a>
+        <a href="/projects">Projects</a>
+        <a href="/feed" class="active" aria-current="page">Feed</a>
+        <a href="/contact">Contact</a>
+        <a href="/links">Links</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="wrap">
+        <span class="eyebrow">feed</span>
+        <h1>everything i post, <span class="grad-text">in one place</span>.</h1>
+        <p class="lead">my latest posts from the fediverse, a-amusement, YouTube, GitHub, new music releases and live scrobbles from Last.fm and ListenBrainz. it updates on its own, so you never have to check six apps.</p>
+      </div>
+    </section>
+
+    <section class="tight">
+      <div class="wrap-narrow">
+        <div class="feed-toolbar" role="group" aria-label="Feed filters">
+          <button class="filter-btn active" type="button" data-filter="all" data-label="All" aria-pressed="true"><span class="tab-label">All</span></button>
+          <button class="filter-btn" type="button" data-filter="fediverse" data-label="Fediverse" aria-pressed="false"><span class="tab-ico" data-icon="mastodon"></span><span class="tab-label">Fediverse</span></button>
+          <button class="filter-btn" type="button" data-filter="aamusement" data-label="a-amusement" aria-pressed="false"><span class="tab-ico" data-icon="aamusement"></span><span class="tab-label">a-amusement</span></button>
+          <button class="filter-btn" type="button" data-filter="youtube" data-label="YouTube" aria-pressed="false"><span class="tab-ico" data-icon="youtube"></span><span class="tab-label">YouTube</span></button>
+          <button class="filter-btn" type="button" data-filter="github" data-label="GitHub" aria-pressed="false"><span class="tab-ico" data-icon="github"></span><span class="tab-label">GitHub</span></button>
+          <button class="filter-btn" type="button" data-filter="scrobbles" data-label="Scrobbles" aria-pressed="false"><span class="tab-ico" data-icon="lastdotfm"></span><span class="tab-label">Scrobbles</span></button>
+          <button class="filter-btn" type="button" data-filter="music" data-label="Music" aria-pressed="false"><span class="tab-ico" data-icon="applemusic"></span><span class="tab-label">Music</span></button>
+          <span class="spacer"></span>
+          <span class="feed-new" id="feed-new" hidden></span>
+          <span class="updated" id="feed-updated" aria-live="polite">loading…</span>
+          <a class="refresh-btn" href="/feed.xml" target="_blank" rel="noopener" title="RSS feed"><span data-icon="rss"></span> RSS</a>
+          <button class="refresh-btn" id="feed-refresh" type="button" title="Refresh feed">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg>
+            refresh
+          </button>
+        </div>
+
+        <div class="feed-list" id="feed-list" aria-live="polite">
+          <div class="feed-empty">loading the feed…</div>
+        </div>
+
+        <div class="load-more" id="feed-more" hidden>
+          <button class="btn btn-ghost btn-sm" id="feed-more-btn" type="button">Show more</button>
+        </div>
+
+        <p class="feed-note">fediverse (furries.club), a-amusement (public api at app.a-amu.uk), YouTube, GitHub, music releases (apple music) and scrobbles (listenbrainz, which imports my last.fm history) load live through my own server. the page checks for new posts every 3 minutes. an <a href="/feed.xml">RSS version</a> is there too. when a-amusement is over its hosting allowance, its last good posts stay in the feed for up to a day. X and Instagram do not give out a public feed, so their latest posts are one click away on the <a href="/links">links page</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>© <span data-year>2026</span> Exy Records. made by exyvt.</span>
+      <div class="footer-links">
+        <a href="/music">Music</a>
+        <a href="/videos">Videos</a>
+        <a href="/projects">Projects</a>
+        <a href="/feed">Feed</a>
+        <a href="/contact">Contact</a>
+        <a href="/links">Links</a>
+        <a href="/feed.xml">RSS</a>
+        <a href="mailto:exyvt@icloud.com">Email</a>
+      </div>
+    </div>
+  </footer>
+  <script src="/icons.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>

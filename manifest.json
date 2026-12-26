@@ -1,0 +1,13 @@
+{
+  "name": "exyvt · music, code, photography",
+  "short_name": "exyvt",
+  "description": "Music, projects and the live feed of exyvt.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fff4f6",
+  "theme_color": "#0b1b36",
+  "icons": [
+    { "src": "/assets/avatar.jpg", "sizes": "460x460", "type": "image/jpeg", "purpose": "any" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
