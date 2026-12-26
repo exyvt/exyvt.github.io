@@ -5,6 +5,32 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+  /* ---------- motion budget: lite on phones, touch screens and older browsers ---------- */
+  const MOTION = (function () {
+    const mq = (q) => (window.matchMedia ? window.matchMedia(q).matches : false);
+    const reduce = mq("(prefers-reduced-motion: reduce)");
+    const coarse = mq("(pointer: coarse)");
+    const small = Math.min(window.screen ? window.screen.width : 9999, window.innerWidth || 9999) <= 680;
+    const ua = navigator.userAgent || "";
+    let m;
+    let old = false;
+    if ((m = ua.match(/Edg(?:e|A|iOS)?\/(\d+)/)) && +m[1] < 90) old = true;
+    else if ((m = ua.match(/OPR\/(\d+)/)) && +m[1] < 76) old = true;
+    else if ((m = ua.match(/CriOS\/(\d+)/)) && +m[1] < 90) old = true;
+    else if ((m = ua.match(/FxiOS\/(\d+)/)) && +m[1] < 88) old = true;
+    else if ((m = ua.match(/Chrome\/(\d+)/)) && +m[1] < 90) old = true;
+    else if ((m = ua.match(/Firefox\/(\d+)/)) && +m[1] < 88) old = true;
+    else if ((m = ua.match(/Version\/(\d+)[\d.]*.*Safari/)) && +m[1] < 15) old = true;
+    else if (/MSIE|Trident/.test(ua)) old = true;
+    const weak = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) ||
+                 (navigator.deviceMemory && navigator.deviceMemory <= 1);
+    const lite = reduce || coarse || small || old || weak;
+    const root = document.documentElement;
+    root.classList.add(lite ? "motion-lite" : "motion-full");
+    if (old) root.classList.add("ua-old");
+    return { reduce, coarse, small, old, weak, lite };
+  })();
+
   /* ---------- icons ---------- */
   const ICONS = window.EX_ICONS || {};
   function iconSvg(name) {
@@ -692,6 +718,7 @@
   (function () {
     const sections = $$("main > section");
     if (!sections.length) return;
+    if (MOTION.lite) return;
     if (!("IntersectionObserver" in window)) return;
     document.documentElement.classList.add("js");
     const io = new IntersectionObserver((entries) => {
@@ -770,17 +797,19 @@
     const caustic = document.createElement("div");
     caustic.className = "caustic";
     bg.appendChild(caustic);
-    for (let i = 0; i < 14; i++) {
-      const b = document.createElement("span");
-      b.className = "bubble";
-      const size = 12 + Math.random() * 46;
-      b.style.width = size + "px";
-      b.style.height = size + "px";
-      b.style.left = Math.random() * 100 + "vw";
-      b.style.animationDuration = (12 + Math.random() * 18) + "s";
-      b.style.animationDelay = (-Math.random() * 20) + "s";
-      b.style.setProperty("--drift", (Math.random() * 80 - 40) + "px");
-      bg.appendChild(b);
+    if (!MOTION.lite) {
+      for (let i = 0; i < 14; i++) {
+        const b = document.createElement("span");
+        b.className = "bubble";
+        const size = 12 + Math.random() * 46;
+        b.style.width = size + "px";
+        b.style.height = size + "px";
+        b.style.left = Math.random() * 100 + "vw";
+        b.style.animationDuration = (12 + Math.random() * 18) + "s";
+        b.style.animationDelay = (-Math.random() * 20) + "s";
+        b.style.setProperty("--drift", (Math.random() * 80 - 40) + "px");
+        bg.appendChild(b);
+      }
     }
     document.body.prepend(bg);
   })();
@@ -796,25 +825,10 @@
     document.body.appendChild(el);
   })();
 
-  /* ---------- click ripple ---------- */
-  (function () {
-    document.addEventListener("click", (e) => {
-      const r = document.createElement("span");
-      r.className = "ripple";
-      const size = 40;
-      r.style.width = size + "px";
-      r.style.height = size + "px";
-      r.style.left = (e.clientX - size / 2) + "px";
-      r.style.top = (e.clientY - size / 2) + "px";
-      document.body.appendChild(r);
-      setTimeout(() => r.remove(), 750);
-    });
-  })();
-
   /* ---------- portrait parallax tilt ---------- */
   (function () {
     const portrait = document.querySelector(".portrait");
-    if (!portrait) return;
+    if (!portrait || MOTION.lite) return;
     portrait.addEventListener("mousemove", (e) => {
       const r = portrait.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width - 0.5;
@@ -847,7 +861,7 @@
   /* ---------- nav: moving selection slab ---------- */
   (function () {
     const nav = document.querySelector(".nav");
-    if (!nav) return;
+    if (!nav || MOTION.lite) return;
     const ind = document.createElement("span");
     ind.className = "nav-indicator";
     nav.appendChild(ind);
@@ -873,6 +887,7 @@
 
   /* ---------- watermark parallax ---------- */
   (function () {
+    if (MOTION.lite) return;
     let ticking = false;
     window.addEventListener("scroll", () => {
       if (ticking) return;
@@ -897,6 +912,7 @@
 
   /* ---------- 3d tilt for cards ---------- */
   (function () {
+    if (MOTION.lite) return;
     const targets = $$(".quote-card, .release-hero, .cta-band");
     targets.forEach((el) => {
       el.addEventListener("mousemove", (e) => {
@@ -914,7 +930,7 @@
     const el = $("#hero-tagline");
     if (!el) return;
     const words = [
-      "instrumental hyperpop, made by me.",
+      "electronic music, made by me.",
       "small, careful apps in swift.",
       "old tech, taken apart and fixed.",
       "exy records, self-released.",
@@ -931,8 +947,7 @@
 
   /* ---------- delight: spotlight cursor + trail ---------- */
   (function () {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
+    if (MOTION.lite) return;
     const spot = document.createElement("div");
     spot.className = "spotlight";
     document.body.appendChild(spot);
@@ -967,8 +982,7 @@
 
   /* ---------- delight: magnetic buttons ---------- */
   (function () {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
+    if (MOTION.lite) return;
     $$(".btn").forEach((btn) => {
       btn.addEventListener("mousemove", (e) => {
         const r = btn.getBoundingClientRect();
@@ -982,8 +996,7 @@
 
   /* ---------- delight: extend tilt to all cards ---------- */
   (function () {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
+    if (MOTION.lite) return;
     const targets = $$(".card.hoverable, .video-card, .home-post, .link-card, .rel-card, .scrobble-card");
     targets.forEach((el) => {
       el.addEventListener("mousemove", (e) => {
@@ -1215,8 +1228,7 @@
 
   /* ---------- delight: scramble text on seen sections ---------- */
   (function () {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
+    if (MOTION.lite) return;
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     function scramble(el, finalText, duration) {
       const start = performance.now();
@@ -1253,6 +1265,7 @@
 
   /* ---------- eye candy: aurora background ---------- */
   (function () {
+    if (MOTION.lite) return;
     const el = document.createElement("div");
     el.className = "aurora-bg";
     el.setAttribute("aria-hidden", "true");
@@ -1261,8 +1274,7 @@
 
   /* ---------- eye candy: floating particles ---------- */
   (function () {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
+    if (MOTION.lite) return;
     const count = 26;
     for (let i = 0; i < count; i++) {
       const p = document.createElement("span");
@@ -1282,7 +1294,7 @@
 
   /* ---------- eye candy: parallax depth on scroll ---------- */
   (function () {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (MOTION.lite) return;
     let ticking = false;
     window.addEventListener("scroll", () => {
       if (ticking) return;
@@ -1303,8 +1315,7 @@
 
   /* ---------- eye candy: magnetic on all interactive ---------- */
   (function () {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
+    if (MOTION.lite) return;
     const sels = ".chip, .filter-btn, .refresh-btn, .to-top, .nav a, .link-card, .rel-card, .video-card, .home-post, .scrobble-card, .feed-card, .contact-card, .next-card";
     $$(sels).forEach((el) => {
       el.addEventListener("mousemove", (e) => {
@@ -1321,6 +1332,7 @@
 
   /* ---------- eye candy: badge spin on hover ---------- */
   (function () {
+    if (MOTION.lite) return;
     $$(".card-ico, .link-ico, .contact-ico, .feed-src-badge").forEach((el) => {
       el.addEventListener("mouseenter", () => { el.style.transition = "transform 0.4s ease"; el.style.transform = "rotate(360deg) scale(1.1)"; });
       el.addEventListener("mouseleave", () => { el.style.transform = ""; });
@@ -1329,6 +1341,7 @@
 
   /* ---------- eye candy: ripple color variety ---------- */
   (function () {
+    if (MOTION.lite) return;
     const colors = ["#7fe0ff", "#ff3b6b", "#ffffff", "#40b9ff"];
     document.addEventListener("click", (e) => {
       const r = document.createElement("span");
@@ -1347,7 +1360,7 @@
   /* ---------- eye candy: typing caret on hero tagline ---------- */
   (function () {
     const el = $("#hero-tagline");
-    if (!el) return;
+    if (!el || MOTION.lite) return;
     const style = document.createElement("style");
     style.textContent = ".hero-tagline::after{content:'\\2588';animation:blink 1s steps(1) infinite;color:var(--cyan);margin-left:4px;}@keyframes blink{50%{opacity:0;}}";
     document.head.appendChild(style);
@@ -1356,7 +1369,7 @@
   /* ---------- eye candy: confetti on logo click ---------- */
   (function () {
     const brand = document.querySelector(".brand");
-    if (!brand) return;
+    if (!brand || MOTION.lite) return;
     brand.addEventListener("click", (e) => {
       if (typeof window.exyvtConfetti === "function") {
         window.exyvtConfetti(e.clientX, e.clientY, 40);
@@ -1366,6 +1379,7 @@
 
   /* ---------- eye candy: smooth anchor scroll highlight ---------- */
   (function () {
+    if (MOTION.lite) return;
     document.querySelectorAll('a[href^="#"]').forEach((a) => {
       a.addEventListener("click", () => {
         const id = a.getAttribute("href").slice(1);
@@ -1376,6 +1390,33 @@
           { duration: 900, easing: "ease-out" }
         );
       });
+    });
+  })();
+
+  /* ---------- page transition fallback for browsers without view transitions ---------- */
+  (function () {
+    const supportsVT = "onpagereveal" in window;
+    if (supportsVT || MOTION.lite) return;
+    let leaving = false;
+    document.addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+      const raw = a.getAttribute("href") || "";
+      if (!raw || raw.charAt(0) === "#" || /^(mailto|tel|javascript):/i.test(raw)) return;
+      let url;
+      try { url = new URL(a.href, location.href); } catch (err) { return; }
+      if (url.origin !== location.origin) return;
+      if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
+      e.preventDefault();
+      if (leaving) return;
+      leaving = true;
+      document.body.classList.add("page-leaving");
+      setTimeout(() => { location.href = url.href; }, 240);
+    });
+    window.addEventListener("pageshow", () => {
+      leaving = false;
+      document.body.classList.remove("page-leaving");
     });
   })();
 

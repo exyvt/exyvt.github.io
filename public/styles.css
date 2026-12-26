@@ -2648,3 +2648,150 @@ body::after {
   .aurora-bg, .particle, .hero-copy > * { animation: none !important; }
   .grad-text:hover { animation: none !important; }
 }
+
+/* ============================================================
+   REFINE LAYER: motion budget for phones and older browsers
+   ============================================================ */
+
+html.motion-lite { scroll-behavior: auto; }
+
+/* drop heavy loops, blur filters and pointer-only effects */
+.motion-lite .aurora-bg,
+.motion-lite .particle,
+.motion-lite .spotlight,
+.motion-lite .trail-dot,
+.motion-lite .water-bg .bubble,
+.motion-lite .blahaj-float,
+.motion-lite .vinyl { display: none !important; }
+.motion-lite .water-bg .caustic {
+  animation: none !important;
+  mix-blend-mode: normal;
+  opacity: 0.16;
+}
+.motion-lite body::after { animation: none !important; }
+.motion-lite .page-head::after {
+  animation: none !important;
+  transform: translateY(-46%) skewX(-10deg);
+  will-change: auto;
+}
+.motion-lite .site-footer::before {
+  animation: none !important;
+  transform: translate(-50%, -50%) skewX(-10deg);
+  will-change: auto;
+  background-image: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--watermark);
+}
+.motion-lite .ticker-track { animation-duration: 64s; }
+.motion-lite .float-chip { animation: none !important; }
+.motion-lite .now-strip .eq span { animation: none !important; height: 8px; }
+.motion-lite .pulse { animation: none !important; }
+.motion-lite .feed-new { animation: none !important; }
+.motion-lite .cta-band::after { display: none !important; }
+.motion-lite .scroll-progress { animation: none !important; box-shadow: none; }
+.motion-lite .site-header { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--hdr-bg); }
+.motion-lite .nav-indicator { display: none !important; }
+.motion-lite .btn::before,
+.motion-lite .btn::after,
+.motion-lite .card.hoverable::before,
+.motion-lite .rel-card::before,
+.motion-lite .link-card::before,
+.motion-lite .home-post::before,
+.motion-lite .video-card::before,
+.motion-lite .scrobble-card::before,
+.motion-lite .feed-card::before { display: none !important; }
+.motion-lite main { animation: none !important; }
+.motion-lite .hero-copy > *,
+.motion-lite .hero-tagline .word,
+.motion-lite .grad-text:hover,
+.motion-lite .link-card:hover .link-arrow,
+.motion-lite .to-top.show,
+.motion-lite .cmdk-backdrop.open .cmdk,
+.motion-lite .egg-toast.show { animation: none !important; }
+.motion-lite .hero-tagline::after { animation: none !important; opacity: 0.5; }
+
+/* sections show at once, with a short fade only */
+.motion-lite .js main > section,
+.motion-lite main > section {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+  transition: none !important;
+}
+.motion-lite .js main > section.seen > .wrap > *,
+.motion-lite .js main > section.seen .card,
+.motion-lite .js main > section.seen .rel-card,
+.motion-lite .js main > section.seen .link-card,
+.motion-lite .js main > section.seen .home-post,
+.motion-lite .js main > section.seen .video-card,
+.motion-lite .js main > section.seen .scrobble-card,
+.motion-lite .js main > section.seen .stat,
+.motion-lite .js main > section.seen h1,
+.motion-lite .js main > section.seen h2,
+.motion-lite .js main > section.seen .eyebrow,
+.motion-lite .video-grid .video-card {
+  animation: none !important;
+  opacity: 1 !important;
+  clip-path: none !important;
+}
+
+/* calmer hover states, no 3d tilt or skew */
+.motion-lite .card.hoverable,
+.motion-lite .rel-card,
+.motion-lite .link-card,
+.motion-lite .home-post,
+.motion-lite .video-card,
+.motion-lite .scrobble-card,
+.motion-lite .feed-card,
+.motion-lite .portrait,
+.motion-lite .quote-card { will-change: auto; }
+.motion-lite .card.hoverable:hover,
+.motion-lite .rel-card:hover,
+.motion-lite .link-card:hover,
+.motion-lite .home-post:hover,
+.motion-lite .video-card:hover,
+.motion-lite .scrobble-card:hover,
+.motion-lite .feed-card:hover,
+.motion-lite .stat:hover,
+.motion-lite .quote-card:hover,
+.motion-lite .btn:hover,
+.motion-lite .next-card:hover,
+.motion-lite .to-top:hover {
+  transform: translateY(-2px) !important;
+}
+.motion-lite .btn:hover,
+.motion-lite .nav a.active { box-shadow: none; }
+.motion-lite .rel-card:hover .rel-art img,
+.motion-lite .video-card:hover .video-thumb img,
+.motion-lite .release-hero:hover .release-art img,
+.motion-lite .scrobble-card:hover .scrobble-art img { transform: scale(1.03); }
+.motion-lite .ticker:hover { box-shadow: none; }
+
+/* one consistent hover lift for cards on full-motion browsers */
+.card.hoverable:hover,
+.rel-card:hover,
+.link-card:hover,
+.home-post:hover,
+.video-card:hover,
+.scrobble-card:hover,
+.feed-card:hover {
+  transform: translateY(-5px);
+}
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 0.5s; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none !important; }
+}
+
+/* fallback page exit when cross-document view transitions are missing */
+.page-leaving main { animation: page-out 0.24s cubic-bezier(.6, 0, .3, 1) both; }
+@keyframes page-out {
+  to { opacity: 0; transform: translateX(-34px) skewX(-6deg); filter: blur(6px); }
+}
+
+/* solid header when backdrop blur is not supported */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header { background: #04125c; }
+}
