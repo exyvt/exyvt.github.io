@@ -24,7 +24,7 @@ Dark theme only (Persona 3 Reload menu style).
 - Scrobbles: ListenBrainz public API (`api.listenbrainz.org/1/user/exyvt/listens`, `playing-now`). it also imports the last.fm history. Album art comes from Spotify oEmbed or Cover Art Archive.
 
 `/api/scrobbles?count=12` returns the live scrobbles + `playingNow` (cached 30 seconds). The music page loads it every minute.
-`/api/stats` returns the live number boxes: Spotify monthly listeners (artist page), ListenBrainz listen count, GitHub Swift repo count and the release count. Cached 60 seconds, and the browser reloads it every minute.
+`/api/stats` returns the live number boxes: Spotify monthly listeners (artist page), ListenBrainz listen count, GitHub public repo count and the release count. Cached 60 seconds, and the browser reloads it every minute.
 `/api/videos?limit=3` returns the latest YouTube videos from the channel Atom feed (cached 5 minutes). The home page shows 3, the videos page shows 12.
 
 Feed data is cached in memory for 5 minutes. The browser refreshes it every 3 minutes (feed page) and on tab focus.

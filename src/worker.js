@@ -479,7 +479,7 @@ async function getListenCount() {
   return n;
 }
 
-async function getSwiftAppCount() {
+async function getGithubRepoCount() {
   const res = await fetch("https://api.github.com/users/exyvt/repos?per_page=100", {
     headers: { "user-agent": "Mozilla/5.0 (compatible; exyvt-site/1.0)", accept: "application/vnd.github+json" },
     signal: AbortSignal.timeout(8000),
@@ -487,24 +487,24 @@ async function getSwiftAppCount() {
   if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
   const repos = await res.json();
   if (!Array.isArray(repos)) throw new Error("GitHub repos bad shape");
-  return repos.filter((r) => r && !r.fork && r.language === "Swift").length;
+  return repos.filter((r) => r && r.name).length;
 }
 
 async function getStats(force = false) {
   const now = Date.now();
   if (!force && statsCache.data && now - statsCache.at < STATS_TTL) return statsCache.data;
-  const [listeners, scrobbles, swiftApps, releases] = await Promise.allSettled([
+  const [listeners, scrobbles, repos, releases] = await Promise.allSettled([
     getSpotifyListeners(),
     getListenCount(),
-    getSwiftAppCount(),
+    getGithubRepoCount(),
     getReleases().then((r) => r.length),
   ]);
   const data = { updatedAt: new Date().toISOString() };
   if (listeners.status === "fulfilled") data.listeners = listeners.value;
   if (scrobbles.status === "fulfilled") data.scrobbles = scrobbles.value;
-  if (swiftApps.status === "fulfilled") data.swiftApps = swiftApps.value;
+  if (repos.status === "fulfilled") data.repos = repos.value;
   if (releases.status === "fulfilled") data.releases = releases.value;
-  const any = ["listeners", "scrobbles", "swiftApps", "releases"].some((k) => data[k] != null);
+  const any = ["listeners", "scrobbles", "repos", "releases"].some((k) => data[k] != null);
   if (any) statsCache = { at: now, data };
   if (!any && statsCache.data) return statsCache.data;
   return data;
