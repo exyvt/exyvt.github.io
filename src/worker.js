@@ -434,6 +434,82 @@ function scrobbleFeed(scrobbles) {
   }));
 }
 
+/* ---------- live stats for the number boxes ---------- */
+
+const STATS_TTL = 60000; // 60 seconds
+let statsCache = { at: 0, data: null };
+
+function parseCount(str) {
+  const s = String(str || "").trim().replace(/,/g, "");
+  const m = s.match(/^([\d.]+)\s*([kKmM])?$/);
+  if (!m) return null;
+  const n = parseFloat(m[1]);
+  if (!isFinite(n)) return null;
+  const mult = m[2] ? (/k/i.test(m[2]) ? 1000 : 1000000) : 1;
+  return Math.round(n * mult);
+}
+
+async function getSpotifyListeners() {
+  const res = await fetch("https://open.spotify.com/artist/7C3OKLLYycjBF4eitqQCdS", {
+    headers: { "user-agent": "Mozilla/5.0 (compatible; exyvt-site/1.0)", accept: "text/html" },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error(`Spotify HTTP ${res.status}`);
+  const html = await res.text();
+  const matches = [...html.matchAll(/([0-9][0-9.,]*\s*[kKmM]?)\s+monthly listeners/g)];
+  if (!matches.length) throw new Error("Spotify listeners not found");
+  let best = null;
+  for (const m of matches) {
+    const raw = m[1].trim();
+    const value = parseCount(raw);
+    if (value == null) continue;
+    // Exact counts look like "3,130". Prefer one over a rounded "3.1K".
+    if (!/[kKmM]$/.test(raw) && /[.,]/.test(raw)) return value;
+    if (best == null || value > best) best = value;
+  }
+  if (best == null) throw new Error("Spotify listeners not found");
+  return best;
+}
+
+async function getListenCount() {
+  const headers = { accept: "application/json", "user-agent": "Mozilla/5.0 (compatible; exyvt-site/1.0)" };
+  const data = await lbJson(`https://api.listenbrainz.org/1/user/${LB_USER}/listen-count`, headers, 1);
+  const n = data && data.payload && data.payload.count;
+  if (!Number.isFinite(n)) throw new Error("ListenBrainz count missing");
+  return n;
+}
+
+async function getSwiftAppCount() {
+  const res = await fetch("https://api.github.com/users/exyvt/repos?per_page=100", {
+    headers: { "user-agent": "Mozilla/5.0 (compatible; exyvt-site/1.0)", accept: "application/vnd.github+json" },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+  const repos = await res.json();
+  if (!Array.isArray(repos)) throw new Error("GitHub repos bad shape");
+  return repos.filter((r) => r && !r.fork && r.language === "Swift").length;
+}
+
+async function getStats(force = false) {
+  const now = Date.now();
+  if (!force && statsCache.data && now - statsCache.at < STATS_TTL) return statsCache.data;
+  const [listeners, scrobbles, swiftApps, releases] = await Promise.allSettled([
+    getSpotifyListeners(),
+    getListenCount(),
+    getSwiftAppCount(),
+    getReleases().then((r) => r.length),
+  ]);
+  const data = { updatedAt: new Date().toISOString() };
+  if (listeners.status === "fulfilled") data.listeners = listeners.value;
+  if (scrobbles.status === "fulfilled") data.scrobbles = scrobbles.value;
+  if (swiftApps.status === "fulfilled") data.swiftApps = swiftApps.value;
+  if (releases.status === "fulfilled") data.releases = releases.value;
+  const any = ["listeners", "scrobbles", "swiftApps", "releases"].some((k) => data[k] != null);
+  if (any) statsCache = { at: now, data };
+  if (!any && statsCache.data) return statsCache.data;
+  return data;
+}
+
 let memCache = { at: 0, data: null };
 let lastMessageAt = 0;
 
@@ -583,6 +659,15 @@ export default {
         return json({ updatedAt: new Date().toISOString(), releases });
       } catch (err) {
         return json({ error: "music unavailable", releases: [] }, 502, "no-store");
+      }
+    }
+
+    if (url.pathname === "/api/stats") {
+      try {
+        const data = await getStats(url.searchParams.has("t"));
+        return json(data, 200, "public, max-age=30");
+      } catch (err) {
+        return json({ error: "stats unavailable", updatedAt: new Date().toISOString() }, 502, "no-store");
       }
     }
 

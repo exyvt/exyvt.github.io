@@ -845,18 +845,66 @@
   })();
 
   /* ---------- animated counters ---------- */
-  function animateCount(el, to, duration) {
+  function animateCount(el, to, duration, format, from) {
     if (!el) return;
-    const start = 0;
+    const out = format || ((n) => Math.round(n).toLocaleString("en-US"));
+    const start = typeof from === "number" ? from : 0;
     const t0 = performance.now();
     function step(now) {
       const p = Math.min(1, (now - t0) / (duration || 900));
       const eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = Math.round(start + (to - start) * eased).toLocaleString();
+      el.textContent = out(start + (to - start) * eased);
       if (p < 1) requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
   }
+
+  /* ---------- live number boxes (home + music) ---------- */
+  (function () {
+    const targets = $$("[data-stat]");
+    if (!targets.length) return;
+    const fmt = (n) => Math.round(n).toLocaleString("en-US");
+    const compact = (n) => {
+      if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "m";
+      if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+      return String(Math.round(n));
+    };
+    let loadedAt = 0;
+    let loading = false;
+    function paint(data) {
+      if (!data) return;
+      targets.forEach((el) => {
+        const key = el.dataset.stat;
+        const val = data[key];
+        if (typeof val !== "number" || !isFinite(val)) return;
+        const isCompact = el.dataset.format === "compact";
+        const prev = el.dataset.value != null && el.dataset.value !== "" ? Number(el.dataset.value) : null;
+        if (prev === val) return;
+        el.dataset.value = String(val);
+        if (isCompact || MOTION.lite || prev == null) el.textContent = isCompact ? compact(val) : fmt(val);
+        else animateCount(el, val, 700, fmt, prev);
+      });
+    }
+    async function loadStats(force) {
+      if (loading) return;
+      if (!force && loadedAt && Date.now() - loadedAt < 60000) return;
+      loading = true;
+      try {
+        const res = await fetch("/api/stats" + (force ? "?t=" + Date.now() : ""), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        loadedAt = Date.now();
+        paint(data);
+      } catch (e) {
+        // keep the numbers that are already on the page
+      } finally {
+        loading = false;
+      }
+    }
+    loadStats(false);
+    setInterval(() => { if (!document.hidden) loadStats(true); }, 60000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) loadStats(true); });
+  })();
 
   /* ---------- nav: moving selection slab ---------- */
   (function () {
