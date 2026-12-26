@@ -260,8 +260,57 @@ ${routerSafe}
 mkdirSync(join(root, "dist"), { recursive: true });
 const outPath = join(root, "dist", "exyvt-lynks.html");
 writeFileSync(outPath, html);
+// Also publish the bundle next to the site, so the small 12Studios bootstrap can load it.
+const hostedPath = join(pub, "lynks.html");
+writeFileSync(hostedPath, html);
+
+// Small document for 12Studios (their deploy tool takes HTML text, not files).
+const shell = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${routeMap["/"].title}</title>
+  <meta name="description" content="${desc}">
+  <meta name="theme-color" content="#04156b">
+  <meta property="og:title" content="${routeMap["/"].title}">
+  <meta property="og:description" content="The website for all things exyvt and related: music, code, videos and links.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="${ORIGIN}/">
+  <meta property="og:image" content="${API_BASE}/assets/avatar.jpg">
+  <link rel="icon" href="${faviconUri}" type="image/svg+xml">
+  <style>
+    html, body { margin: 0; height: 100%; background: #04156b; color: #ffffff; }
+    body { display: grid; place-items: center; font-family: "League Spartan", system-ui, sans-serif; }
+    #boot { padding: 24px; font-size: 18px; letter-spacing: 0.04em; text-align: center; }
+    #boot a { color: #7fe0ff; }
+  </style>
+</head>
+<body>
+  <div id="boot">loading exyvt's site…</div>
+  <noscript><div id="boot"><a href="${API_BASE}/lynks.html">open exyvt's site</a></div></noscript>
+  <script>
+  (function () {
+    var SRC = ${JSON.stringify(API_BASE + "/lynks.html")};
+    fetch(SRC, { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+      .then(function (text) { document.open(); document.write(text); document.close(); })
+      .catch(function () {
+        var boot = document.getElementById("boot");
+        if (boot) boot.innerHTML = 'the site could not load right now. <a href="' + SRC + '">open the backup copy</a>';
+      });
+  })();
+  </script>
+</body>
+</html>
+`;
+const shellPath = join(root, "dist", "exyvt-lynks-shell.html");
+writeFileSync(shellPath, shell);
+
 const bytes = Buffer.byteLength(html);
 console.log(`wrote ${outPath} (${(bytes / 1024).toFixed(1)} KB)`);
+console.log(`wrote ${hostedPath} (${(Buffer.byteLength(html) / 1024).toFixed(1)} KB)`);
+console.log(`wrote ${shellPath} (${(Buffer.byteLength(shell) / 1024).toFixed(1)} KB)`);
 if (bytes > 500 * 1024) {
   console.error("single HTML is over 500 KB");
   process.exit(1);

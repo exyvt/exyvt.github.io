@@ -15,6 +15,12 @@ Static site in `public/` + one Cloudflare Worker in `src/worker.js`.
 
 Dark theme only (Persona 3 Reload menu style).
 
+## Single-file build for 12Studios (exyvt.lynks.cyou)
+
+`"$FREEBUFF_BUN" scripts/build-single.js` packs all pages, styles, scripts, the avatar, icon set and release data into one document at `public/lynks.html` (also copied to `dist/exyvt-lynks.html`). The single document uses hash routes (`#/music`, `#/videos`, ...) and keeps the same design, page wipes, menu motion and live API calls (API requests go to the preview worker).
+
+`/lynks.html` is served with CORS headers. The 12Studios site `exyvt` (host `exyvt.lynks.cyou`) uses a small document (`dist/exyvt-lynks-shell.html`) that loads `/lynks.html` and writes it into the page. Rebuild after site changes and redeploy `/lynks.html` with the site.
+
 ## Feed sources (server-side, no CORS)
 - Fediverse: `https://furries.club/@exyvt.rss`
 - a-amusement: `https://app.a-amu.uk/api/v1/posts?username=exyvt&limit=40` (public API v1, docs at `/api-docs`, no key needed, CORS `*`). The Worker tries the host, then r.jina.ai, codetabs and allorigins proxies. The browser also fetches the same API directly and merges. If the host is over its allowance (HTTP 429), the last good posts stay cached in memory for up to 6 hours.
