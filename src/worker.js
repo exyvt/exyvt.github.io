@@ -642,20 +642,6 @@ export default {
       });
     }
 
-    if (url.pathname === "/lynks.html") {
-      if (!env || !env.ASSETS) return new Response("Not found", { status: 404 });
-      const res = await env.ASSETS.fetch(new Request(new URL("/lynks.html", url.origin), { method: "GET" }));
-      if (!res.ok) return res;
-      const body = await res.text();
-      return new Response(body, {
-        headers: {
-          "content-type": "text/html; charset=utf-8",
-          "cache-control": "public, max-age=60",
-          "access-control-allow-origin": "*",
-        },
-      });
-    }
-
     if (url.pathname === "/api/feed") {
       const now = Date.now();
       const fresh = url.searchParams.has("t");

@@ -1,15 +1,12 @@
 #!/usr/bin/env bash
 # Publish site changes to every place at once:
-#   1. rebuild the single-document bundle
-#   2. commit and push this repo (exyvt/site on GitHub)
-#   3. copy public/ to exyvt/exyvt.github.io and push (GitHub Pages: exyvt.hu.eu.org)
+#   1. commit and push this repo (exyvt/site on GitHub)
+#   2. copy public/ to exyvt/exyvt.github.io and push (GitHub Pages: exyvt.hu.eu.org)
 # After this script, deploy the Freebuff preview site (see AGENTS.md).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 MSG="${1:-Update site}"
-
-"$FREEBUFF_BUN" scripts/build-single.js
 
 # Repo files only. Keep local notes and the fallback zip out of commits.
 git add -A -- public src scripts README.md AGENTS.md freebuff-site.json SITE_ID.txt
