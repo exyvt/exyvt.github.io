@@ -22,6 +22,8 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 git clone -q --depth 1 https://github.com/exyvt/exyvt.github.io.git "$TMP/pages"
 cp -R public/. "$TMP/pages/"
+mkdir -p "$TMP/pages/.well-known"
+cp src/discord-well-known.txt "$TMP/pages/.well-known/discord"
 git -C "$TMP/pages" add -A
 if git -C "$TMP/pages" diff --cached --quiet; then
   echo "pages: no changes"

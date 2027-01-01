@@ -723,6 +723,10 @@ export default {
       }
     }
 
+    if (url.pathname === "/.well-known/discord") {
+      return new Response("dh=2f9f28d02d069b9d125897a95ebf920a0d4f513f", { headers: { "content-type": "text/plain; charset=utf-8" } });
+    }
+
     if (url.pathname.startsWith("/api/")) return json({ error: "not found" }, 404, "no-store");
 
     if (!env || !env.ASSETS) return new Response("Not found", { status: 404 });
