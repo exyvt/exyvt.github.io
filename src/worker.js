@@ -226,6 +226,7 @@ function parseGithub(xml) {
 const AAMU_API = `${AAMU_BASE}/api/v1/posts?username=${encodeURIComponent(AAMU_USER)}&limit=40`;
 const AAMU_ROUTES = [
   (u) => u,
+  (u) => `https://md.dhr.wtf/?url=${encodeURIComponent(u)}`,
   (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
   (u) => `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`,
   // Google Translate proxy: works when the site host blocks other servers.
