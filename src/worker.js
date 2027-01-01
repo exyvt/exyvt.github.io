@@ -226,9 +226,11 @@ function parseGithub(xml) {
 const AAMU_API = `${AAMU_BASE}/api/v1/posts?username=${encodeURIComponent(AAMU_USER)}&limit=40`;
 const AAMU_ROUTES = [
   (u) => u,
-  (u) => `https://r.jina.ai/${u}`,
-  (u) => `https://api.codetabs.com/v1/proxy/?quest=${encodeURIComponent(u)}`,
   (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+  (u) => `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`,
+  // Google Translate proxy: works when the site host blocks other servers.
+  (u) => `${u.replace("https://app.a-amu.uk", "https://app-a--amu-uk.translate.goog")}&_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en`,
+  (u) => `https://r.jina.ai/${u}`,
 ];
 let aamuCache = { at: 0, items: [] };
 const AAMU_STALE_TTL = 24 * 3600 * 1000;
@@ -237,7 +239,15 @@ async function getAamusement() {
   const now = Date.now();
   if (aamuCache.items.length && now - aamuCache.at < CACHE_TTL * 1000) return aamuCache.items;
   const attempt = async (wrap) => {
-    const items = parseAamusement(await getText(wrap(AAMU_API), 4500));
+    const text = await getText(wrap(AAMU_API), 8000);
+    let items = parseAamusement(text);
+    // allorigins /get wraps the answer in { contents: "..." }.
+    if (!items.length) {
+      try {
+        const wrapped = JSON.parse(text);
+        if (wrapped && typeof wrapped.contents === "string") items = parseAamusement(wrapped.contents);
+      } catch (e) {}
+    }
     if (items.length) return items;
     throw new Error("a-amusement returned no posts");
   };
@@ -247,7 +257,7 @@ async function getAamusement() {
     // so the feed still loads fast when the a-amu host is down.
     const items = await Promise.race([
       Promise.any(AAMU_ROUTES.map(attempt)),
-      new Promise((_, reject) => setTimeout(() => reject(new Error("a-amusement timed out")), 5000)),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("a-amusement timed out")), 8500)),
     ]);
     aamuCache = { at: now, items };
     return items;

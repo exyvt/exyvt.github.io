@@ -19,7 +19,7 @@ Dark theme only (Persona 3 Reload menu style).
 
 ## Feed sources (server-side, no CORS)
 - Fediverse: `https://furries.club/@exyvt.rss`
-- a-amusement: `https://app.a-amu.uk/api/v1/posts?username=exyvt&limit=40` (public API v1, docs at `/api-docs`, no key needed, CORS `*`). The Worker tries the host, then r.jina.ai, codetabs and allorigins proxies. The browser also fetches the same API directly and merges. If the host is over its allowance (HTTP 429), the last good posts stay cached in memory for up to 6 hours.
+- a-amusement: `https://app.a-amu.uk/api/v1/posts?username=exyvt&limit=40` (public API v1, docs at `/api-docs`, no key needed, CORS `*`). The Worker tries the host, then the allorigins proxy (raw and wrapped), the Google Translate proxy and r.jina.ai, in parallel. The browser also fetches the same API directly and merges. If the host is over its allowance (HTTP 429), the last good posts stay cached in memory for up to a day.
 - YouTube: channel Atom feed `UC-uGaC1sD6A5WYqBIr3gB3Q`
 - GitHub: `https://github.com/exyvt.atom`
 - Music: iTunes lookup `id=1755414397&entity=album`
