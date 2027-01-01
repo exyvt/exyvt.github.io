@@ -10,4 +10,4 @@ Every time you change the site, publish it to all places in one go:
 
 3. Report the live link and the preview link.
 
-Never commit `.freebuff/` or `exyvt-site.zip`.
+Never commit `.freebuff/`.
