@@ -226,6 +226,7 @@ function parseGithub(xml) {
 const AAMU_API = `${AAMU_BASE}/api/v1/posts?username=${encodeURIComponent(AAMU_USER)}&limit=40`;
 const AAMU_ROUTES = [
   (u) => u,
+  (u) => `https://r.jina.ai/${u}`,
   (u) => `https://api.codetabs.com/v1/proxy/?quest=${encodeURIComponent(u)}`,
   (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
 ];
