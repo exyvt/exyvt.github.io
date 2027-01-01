@@ -17,7 +17,7 @@ else
 fi
 git push origin main
 
-# GitHub Pages site (exyvt.hu.eu.org). Keep CNAME.
+# GitHub Pages site. Custom domain exyvt.hu.eu.org is off until eu.org approves it.
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 git clone -q --depth 1 https://github.com/exyvt/exyvt.github.io.git "$TMP/pages"
