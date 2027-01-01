@@ -159,9 +159,7 @@
     } catch (e) {}
     if (!data || !Array.isArray(data.items)) data = { updatedAt: new Date().toISOString(), items: [], sources: [] };
     const hasAamu = data.items.some((i) => i.source === "aamusement");
-    const aamuState = (data.sources || []).find((s) => s.id === "aamusement");
-    const aamuOverLimit = aamuState && !aamuState.ok && /429|allowance|522|502|503|504|timeout|unreachable|break/i.test(aamuState.error || "");
-    if (!hasAamu && !aamuOverLimit) {
+    if (!hasAamu) {
       try {
         const res = await fetch(AAMU_API, { cache: "no-store" });
         if (res.ok) {
